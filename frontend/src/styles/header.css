@@ -1,0 +1,182 @@
+/* ==========================================================
+   HEADER
+   Navy background (same as the sidebar) and the hospital
+   name and account grouped on the left. Import this AFTER index.css so it overrides
+   the old .topbar rules. Nothing else in index.css changes.
+   ========================================================== */
+
+/* ----- Bar ----- */
+.topbar {
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  background: var(--navy);               /* same navy as the sidebar */
+  border-bottom: 1px solid #ffffff18;
+  color: #ffffff;
+}
+
+/* ----- Left: menu button + breadcrumb ----- */
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.breadcrumb         { color: #9eb2c2; font-size: 12px; }
+.breadcrumb span    { color: #5d7a90; padding: 0 6px; }
+.breadcrumb strong  { color: #ffffff; font-weight: 600; }
+
+.mobile-menu-button { color: #ffffff; }
+
+/* ----- Left: hospital name, logo and account ----- */
+.hospital-title {
+  position: relative;
+  left: -132px;
+  flex: 0 1 auto;
+  margin: 0 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* ----- Right-side workspace actions ----- */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.topbar-logo {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+  object-fit: contain;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.topbar-logo:hover {
+  transform: scale(1.08) rotate(-5deg);
+  box-shadow: 0 0 15px #55d4c260;
+}
+
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(-12deg);
+  background: #ffffff18;
+}
+
+.header-account {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 7px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.header-account-trigger:hover,
+.header-account-trigger[aria-expanded="true"] {
+  background: #ffffff16;
+}
+
+.header-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 101;
+  display: grid;
+  width: 176px;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px #10273826;
+}
+
+.header-account-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #35495c;
+  text-align: left;
+  font-size: 12px;
+}
+
+.header-account-menu button:hover {
+  background: #f2f6f9;
+}
+
+/* ----- Tablet ----- */
+@media (max-width: 1200px) {
+  .topbar { padding: 0 20px; }
+}
+
+/* ----- Mobile: keep all account controls visible ----- */
+@media (max-width: 760px) {
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .topbar-left       { gap: 8px; }
+  .breadcrumb        { display: none; }
+  .hospital-title    { left: -4px; font-size: clamp(10px, 3.8vw, 16px); }
+  .topbar-logo       { width: 44px; height: 44px; }
+  .header-account-trigger { gap: 4px; max-width: 116px; padding: 7px 6px; }
+  .header-account-name    { max-width: 78px; }
+  .topbar-right      { gap: 6px; }
+}
+
+@media (max-width: 420px) {
+  .emergency-btn {
+    gap: 0;
+    padding: 10px;
+    font-size: 0;
+  }
+}

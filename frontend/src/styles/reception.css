@@ -1,0 +1,174 @@
+/* ==========================================================
+   RECEPTION WORKSPACE (and the pop-up forms)
+   ========================================================== */
+
+/* ----- Emergency button in the header ----- */
+.emergency-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 14px;
+  background: #d04545;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.emergency-btn:hover { background: #b83636; }
+
+/* ----- Waiting time and small tags ----- */
+.wait-badge  { padding: 3px 9px; border-radius: 20px; background: #edf3fa; color: #61778d; font-size: 10px; font-weight: 700; }
+.wait-badge.is-late { background: #ffe7e7; color: #c23c3c; }
+
+.tag-waiting { display: inline-block; padding: 3px 9px; border-radius: 20px; background: #fff3dc; color: #a9751c; font-size: 10px; font-weight: 600; }
+
+/* ----- Appointments on the dashboard ----- */
+.appointment-list { padding: 4px 18px 14px; }
+
+.appointment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.appointment-row:last-child { border-bottom: 0; }
+.appointment-row strong     { display: block; font-size: 12px; color: #35495c; }
+.appointment-row small      { display: block; margin-top: 4px; font-size: 10px; color: #8b99a8; }
+
+/* ----- Tabs (Today / Upcoming / All) ----- */
+.tabs { display: flex; gap: 6px; padding: 14px 20px 0; flex-wrap: wrap; }
+
+.tabs button {
+  border: 1px solid #dce4eb;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #607286;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tabs button.on { background: #20aa98; border-color: #20aa98; color: #ffffff; }
+
+/* ----- Register form extras ----- */
+.arrival-box {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #cdebe6;
+  border-radius: 8px;
+  background: #f2fbf9;
+}
+
+.consultation-form label.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  color: #1b7f70;
+}
+
+.consultation-form label.check input { width: auto; }
+
+.duplicate-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #f0d7a5;
+  border-radius: 8px;
+  background: #fff9e9;
+  color: #876323;
+  font-size: 12px;
+}
+
+.duplicate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  border-top: 1px solid #f3e3bd;
+}
+
+.duplicate-row small { display: block; margin-top: 3px; color: #a18646; }
+
+/* ----- Patient picker (appointment form) ----- */
+.picker       { position: relative; display: block; }
+.picker-list  { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; display: grid; margin-top: 4px; border: 1px solid #dce4eb; border-radius: 8px; background: #ffffff; box-shadow: 0 10px 24px #10273822; overflow: hidden; }
+
+.picker-list button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #edf0f4;
+  background: #ffffff;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.picker-list button:hover { background: #f2fbf9; }
+.picker-list small        { color: #8b99a8; }
+
+.picked-patient {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #b8e9e1;
+  border-radius: 6px;
+  background: #f0fbf8;
+  font-size: 12px;
+  color: #1b7f70;
+}
+
+.picked-patient button { margin-left: auto; border: 0; background: transparent; color: #5b6b7c; display: grid; place-items: center; padding: 2px; }
+
+/* ----- Pop-up forms (record arrival, emergency) ----- */
+.dialog-form                   { text-align: left; }
+.dialog-form .dialog-icon      { margin-left: auto; margin-right: auto; }
+.dialog-form h2, .dialog-form > p { text-align: center; }
+
+.dialog-icon.is-primary { background: #e5f7f4; color: #1b9a88; }
+
+.dialog-field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4d5f71;
+}
+
+.dialog-field input {
+  width: 100%;
+  border: 1px solid #dce4eb;
+  border-radius: 6px;
+  padding: 11px 12px;
+  font-size: 13px;
+  color: #33475b;
+}
+
+.dialog-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid #f2c7c8;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #a43238;
+  font-size: 12px;
+}
+
+/* ----- Printing: no menus ----- */
+@media print {
+  .emergency-btn { display: none !important; }
+}

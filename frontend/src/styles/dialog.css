@@ -1,0 +1,50 @@
+/* ==========================================================
+   CONFIRM DIALOG ("Are you sure you want to sign out?")
+   ========================================================== */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #102738aa;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 400px;
+  padding: 26px;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 24px 60px #0a1a2840;
+  animation: dialog-in 0.18s ease;
+}
+
+.dialog-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0ee;
+  color: #c23c3c;
+}
+
+.dialog h2 { margin: 0 0 8px; font-size: 18px; color: #26394d; }
+.dialog p  { margin: 0 0 22px; font-size: 13px; line-height: 1.6; color: #728197; }
+
+.dialog-actions        { display: flex; gap: 10px; }
+.dialog-actions .button { flex: 1; padding: 11px 14px; font-size: 12px; }
+
+.button-danger        { background: #d04545; color: #ffffff; border-color: #d04545; }
+.button-danger:hover  { background: #b83636; }
+.dialog-actions .button:disabled { opacity: 0.7; cursor: wait; }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}

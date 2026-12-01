@@ -1,0 +1,125 @@
+/* ==========================================================
+   NURSE WORKSPACE
+   Everything the nurse screens need, so they do not depend on
+   other role styles. Colors match the rest of the project.
+   ========================================================== */
+
+/* ----- Emergency warning at the top ----- */
+.nurse-alert {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-left: 4px solid #d04545;
+  border-radius: 4px;
+  background: #fbe9e7;
+  color: #bf3838;
+  font-size: 12px;
+}
+
+/* ----- Small labels ----- */
+.nurse-wait     { padding: 3px 9px; border-radius: 20px; background: #edf3fa; color: #61778d; font-size: 10px; font-weight: 700; }
+.nurse-wait.is-late { background: #ffe7e7; color: #c23c3c; }
+
+.nurse-tag      { display: inline-block; padding: 3px 9px; border-radius: 20px; background: #fff3dc; color: #a9751c; font-size: 10px; font-weight: 600; }
+
+.nurse-actions  { display: flex; flex-wrap: wrap; gap: 6px; }
+.nurse-actions .button-small { white-space: nowrap; }
+
+.nurse-danger   { border-color: #f0c5c1; background: #fff5f4; color: #bf3838; }
+.nurse-danger:hover { background: #ffe5e2; }
+
+/* ----- Dashboard lists ----- */
+.nurse-list      { padding: 4px 18px 14px; }
+
+.nurse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.nurse-row:last-child { border-bottom: 0; }
+.nurse-row strong     { display: block; font-size: 12px; color: #35495c; }
+.nurse-row small      { display: block; margin-top: 4px; font-size: 10px; color: #8b99a8; }
+
+/* ----- Patient strip above the triage form ----- */
+.patient-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  margin-bottom: 4px;
+  border: 1px solid #cdebe6;
+  border-radius: 8px;
+  background: #f2fbf9;
+}
+
+.patient-strip h3     { margin: 0; font-size: 15px; color: #26394d; }
+.patient-strip p      { margin: 4px 0 0; font-size: 11px; color: #5f7a76; }
+.patient-strip .grow  { flex: 1; min-width: 200px; }
+
+/* ----- Vital signs ----- */
+.vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.consultation-form input.flag-danger { border-color: #d65c63; background: #fff5f5; }
+.consultation-form input.flag-warn   { border-color: #e0a100; background: #fffaf0; }
+
+.vital-note { font-size: 10px; font-weight: 500; }
+.vital-note.danger { color: #c23c3c; }
+.vital-note.warn   { color: #a9751c; }
+
+/* ----- Priority choice ----- */
+.priority-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.consultation-form label.priority-card {
+  display: block;
+  padding: 12px 14px;
+  border: 2px solid #dce4eb;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.priority-card input  { position: absolute; opacity: 0; width: 0; height: 0; }
+.priority-card strong { display: block; font-size: 13px; color: #35495c; }
+.priority-card small  { display: block; margin-top: 4px; font-size: 10px; font-weight: 500; color: #8b99a8; }
+
+.consultation-form label.priority-card.on.emergency { border-color: #d04545; background: #fff0ee; }
+.consultation-form label.priority-card.on.urgent    { border-color: #e0a100; background: #fff7e6; }
+.consultation-form label.priority-card.on.routine   { border-color: #2e9e5b; background: #edf9f1; }
+.priority-card:focus-within                         { outline: 3px solid #83dacf; outline-offset: 2px; }
+
+.suggest-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f4f7fb;
+  color: #607286;
+  font-size: 11px;
+}
+
+/* ----- Vital summary in tables ----- */
+.vitals-line { font-size: 10px; color: #6c7c8e; }
+
+/* ----- Phones ----- */
+@media (max-width: 900px) {
+  .vitals-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .vitals-grid,
+  .priority-choices { grid-template-columns: 1fr; }
+}

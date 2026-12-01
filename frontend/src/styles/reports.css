@@ -1,0 +1,72 @@
+/* ==========================================================
+   REPORTS PAGE
+   ========================================================== */
+
+/* ----- Period tabs + buttons ----- */
+.report-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.range-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.range-tabs button {
+  border: 1px solid #dce4eb;
+  border-radius: 20px;
+  background: #fff;
+  color: #607286;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.range-tabs button.on {
+  background: #20aa98;
+  border-color: #20aa98;
+  color: #fff;
+}
+
+.range-tabs button:disabled { cursor: wait; }
+
+.report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ----- Totals ----- */
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+/* ----- Role filter ----- */
+.report-select {
+  border: 1px solid #dfe6ed;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #617286;
+  background: #fff;
+}
+
+/* ----- Printing: only the report, no menus ----- */
+@media print {
+  .sidebar,
+  .topbar,
+  .mobile-backdrop,
+  .report-actions,
+  .report-select,
+  .range-tabs button:not(.on),
+  .footer,
+  .page-heading button {
+    display: none !important;
+  }
+
+  .main-content { margin: 0 !important; padding-top: 0 !important; }
+  .page-content { padding: 0 !important; }
+  .panel, .stat-card { box-shadow: none !important; break-inside: avoid; }
+}

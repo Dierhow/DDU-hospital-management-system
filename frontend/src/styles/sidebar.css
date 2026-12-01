@@ -1,0 +1,612 @@
+
+/* ==========================================
+   DDU HOSPITAL SIDEBAR
+========================================== */
+
+.sidebar {
+  --navy: #203e56;
+  --teal: #24b8a5;
+  --teal-light: #55d4c2;
+
+  position: fixed;
+  inset: 0 auto 0 0;
+
+  width: 260px;
+  height: 100vh;
+
+  background: linear-gradient(
+    180deg,
+    #203e56 0%,
+    #19364d 100%
+  );
+
+  color: #d9e5ee;
+
+  display: flex;
+  flex-direction: column;
+
+  z-index: 100;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #55d4c2 #ffffff18;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+
+  box-shadow: 4px 0 18px #142b3d18;
+
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.sidebar > * {
+  flex-shrink: 0;
+}
+
+/* Scrollbar */
+
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #ffffff18;
+  border-radius: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #55d4c2a8;
+  border-radius: 10px;
+  border: 2px solid #203e56;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: #55d4c2;
+}
+
+.sidebar.sidebar-collapsed {
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.app-shell.sidebar-collapsed .main-content {
+  margin-left: 0;
+}
+
+.app-shell.sidebar-collapsed .main-content .topbar {
+  left: 0;
+  padding-left: 58px;
+}
+
+.sidebar-collapse-button {
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #ffffff30;
+  border-radius: 7px;
+  background: #ffffff0c;
+  color: #d9e5ee;
+}
+
+.sidebar-collapse-button:hover,
+.sidebar-reopen-button:hover {
+  background: #ffffff20;
+  color: #ffffff;
+}
+
+.sidebar-reopen-button {
+  position: fixed;
+  top: 18px;
+  left: 14px;
+  z-index: 110;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #ffffff;
+  box-shadow: 0 3px 12px #142b3d30;
+}
+
+/* ==========================================
+   BRAND
+========================================== */
+
+.brand {
+  height: 76px;
+  min-height: 76px;
+
+  padding: 0 18px;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  border-bottom: 1px solid #ffffff12;
+
+  color: white;
+}
+
+/* University logo */
+
+.brand-logo {
+  width: 60px;
+  height: 60px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+  border-radius: 50%;
+
+  padding: 3px;
+
+  overflow: hidden;
+
+  box-shadow: 0 3px 10px #00000020;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.08) rotate(-5deg);
+  box-shadow: 0 0 15px #55d4c260;
+}
+
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-text strong {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.brand-text strong span {
+  color: #55d4c2;
+}
+
+.brand-text small {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #a7bdcc;
+}
+
+/* Close button */
+
+.sidebar-close {
+  display: none;
+  margin-left: auto;
+
+  background: transparent;
+  color: #d9e5ee;
+
+  border: none;
+  cursor: pointer;
+}
+
+
+
+/* ==========================================
+   NAVIGATION HEADING
+========================================== */
+
+.nav-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0 18px 12px;
+
+  color: #91aaba;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.nav-heading-line {
+  flex: 1;
+  height: 1px;
+  background: #ffffff16;
+}
+
+/* ==========================================
+   NAVIGATION MENU
+========================================== */
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  padding: 0 12px;
+}
+
+/* Menu button */
+
+.nav-item {
+  position: relative;
+
+  width: 100%;
+  min-height: 45px;
+
+  padding: 0 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: #bdcdd9;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Hover */
+
+.nav-item:hover {
+  background: #ffffff12;
+  color: #ffffff;
+
+  border-color: #ffffff0d;
+
+  transform: translateX(3px);
+}
+
+/* Icon */
+
+.nav-icon {
+  width: 21px;
+  height: 21px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: #a9bfce;
+
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.nav-item:hover .nav-icon {
+  color: #55d4c2;
+  transform: scale(1.12);
+}
+
+/* Label */
+
+.nav-label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* Active indicator */
+
+.active-indicator {
+  position: absolute;
+
+  left: 0;
+  top: 50%;
+
+  width: 3px;
+  height: 0;
+
+  background: #55d4c2;
+
+  border-radius: 0 5px 5px 0;
+
+  transform: translateY(-50%);
+
+  transition: height 0.25s ease;
+}
+
+/* Active menu */
+
+.nav-item.active {
+  background: linear-gradient(
+    90deg,
+    #24b8a529,
+    #24b8a50d
+  );
+
+  color: #55d4c2;
+
+  border-color: #24b8a52c;
+
+  font-weight: 750;
+}
+
+.nav-item.active .nav-icon {
+  color: #55d4c2;
+}
+
+.nav-item.active .active-indicator {
+  height: 26px;
+}
+
+/* Arrow animation */
+
+.nav-arrow {
+  opacity: 0;
+
+  color: #55d4c2;
+
+  transform: translateX(-5px);
+
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.nav-item:hover .nav-arrow {
+  opacity: 0.65;
+  transform: translateX(0);
+}
+
+.nav-item.active .nav-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ==========================================
+   QUEUE NOTIFICATION
+========================================== */
+
+.nav-count {
+  min-width: 21px;
+  height: 21px;
+
+  padding: 0 6px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ef6464;
+
+  color: #ffffff;
+
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  box-shadow: 0 2px 8px #ef646430;
+}
+
+/* ==========================================
+   SIDEBAR BOTTOM
+========================================== */
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 25px 12px 15px;
+}
+
+/* Patient care card */
+
+.help-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 14px;
+
+  margin-bottom: 15px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff12,
+    #ffffff08
+  );
+
+  border: 1px solid #ffffff16;
+
+  border-radius: 10px;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.help-card:hover {
+  transform: translateY(-3px);
+
+  border-color: #55d4c255;
+
+  background: #ffffff15;
+}
+
+.help-icon {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #55d4c2;
+
+  background: #24b8a51c;
+
+  border-radius: 8px;
+}
+
+.help-content strong {
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.help-content p {
+  margin: 6px 0 0;
+
+  color: #a9bdca;
+
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* Sign out */
+
+.logout {
+  color: #ffaaaa;
+}
+
+.logout .nav-icon {
+  color: #ffaaaa;
+}
+
+.logout:hover {
+  background: #ef64641c;
+  border-color: #ef646430;
+  color: #ff8585;
+}
+
+.logout:hover .nav-icon {
+  color: #ff8585;
+}
+
+.logout .nav-arrow {
+  color: #ff8585;
+}
+
+/* Footer */
+
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+
+  padding-top: 14px;
+  margin-top: 12px;
+
+  border-top: 1px solid #ffffff14;
+}
+
+.sidebar-footer span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+
+  color: #91aaba;
+}
+
+.sidebar-footer small {
+  font-size: 9px;
+  color: #829aaa;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 760px) {
+
+  .sidebar-collapse-button,
+  .sidebar-reopen-button {
+    display: none !important;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+
+    box-shadow: none;
+
+    transition:
+      transform 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .sidebar.sidebar-open {
+    transform: translateX(0);
+
+    box-shadow: 8px 0 30px #00000035;
+    pointer-events: auto;
+  }
+
+  .sidebar.sidebar-collapsed.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close {
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+  }
+
+  .sidebar-close:hover {
+    background: #ffffff15;
+  }
+
+  .app-shell.sidebar-collapsed .main-content .topbar {
+    padding-left: 12px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .nav-item,
+  .nav-icon,
+  .nav-arrow,
+  .active-indicator,
+  .help-card,
+  .doctor-profile {
+    transition: none !important;
+  }
+}
