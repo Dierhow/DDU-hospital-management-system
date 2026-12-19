@@ -15,10 +15,12 @@ const RANGES = [
 const STATUS = {
   scheduled: { label: "Scheduled", className: "status-in-consultation" },
   arrived:   { label: "Arrived",   className: "status-completed" },
+  in_consultation: { label: "In consultation", className: "status-waiting" },
+  completed: { label: "Completed", className: "status-completed" },
   cancelled: { label: "Cancelled", className: "status-deactivated" },
 };
 
-const EMPTY_FORM = { doctor_id: "", scheduled_at: "", reason: "" };
+const EMPTY_FORM = { department_id: "", doctor_id: "", scheduled_at: "", reason: "" };
 
 export default function Appointments({ onMessage }) {
   const [range, setRange] = useState("today");
@@ -33,6 +35,8 @@ export default function Appointments({ onMessage }) {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [doctors, setDoctors] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [departmentError, setDepartmentError] = useState("");
 
   // Patient picker: type a name, pick one from the matches
   const [query, setQuery] = useState("");
@@ -42,6 +46,9 @@ export default function Appointments({ onMessage }) {
   const visibleMatches = !selected && query.trim().length >= 2 && matchesQuery === query.trim()
     ? matches
     : [];
+  const availableDoctors = doctors.filter((doctor) =>
+    !form.department_id || String(doctor.department_id) === String(form.department_id)
+  );
 
   // Load the appointments
   useEffect(() => {
@@ -62,6 +69,23 @@ export default function Appointments({ onMessage }) {
 
     return () => { cancelled = true; };
   }, [range, reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    receptionApi.departments()
+      .then((data) => {
+        if (!cancelled) {
+          setDepartments(data);
+          setDepartmentError("");
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setDepartmentError(e.message);
+      });
+
+    return () => { cancelled = true; };
+  }, []);
 
   // Search patients while typing
   useEffect(() => {
@@ -107,6 +131,33 @@ export default function Appointments({ onMessage }) {
     }
   }
 
+  function changeDepartment(event) {
+    const departmentId = event.target.value;
+    setForm((current) => {
+      const selectedDoctor = doctors.find((doctor) => String(doctor.id) === String(current.doctor_id));
+      const doctorMatchesDepartment = !departmentId
+        || !selectedDoctor
+        || String(selectedDoctor.department_id) === departmentId;
+
+      return {
+        ...current,
+        department_id: departmentId,
+        doctor_id: doctorMatchesDepartment ? current.doctor_id : "",
+      };
+    });
+  }
+
+  function changeDoctor(event) {
+    const doctorId = event.target.value;
+    const doctor = doctors.find((item) => String(item.id) === String(doctorId));
+
+    setForm((current) => ({
+      ...current,
+      doctor_id: doctorId,
+      department_id: current.department_id || String(doctor?.department_id ?? ""),
+    }));
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -120,6 +171,7 @@ export default function Appointments({ onMessage }) {
     try {
       const result = await receptionApi.bookAppointment({
         patient_id: selected.id,
+        department_id: form.department_id || null,
         doctor_id: form.doctor_id || null,
         scheduled_at: form.scheduled_at,       // local time, saved as it is
         reason: form.reason,
@@ -200,10 +252,19 @@ export default function Appointments({ onMessage }) {
                 <input type="datetime-local" value={form.scheduled_at} onChange={(e) => setForm({ ...form, scheduled_at: e.target.value })} />
               </FormField>
 
+              <FormField label="Department" optional error={errors.department_id || departmentError}>
+                <select value={form.department_id} onChange={changeDepartment}>
+                  <option value="">Any department</option>
+                  {departments.map((department) => (
+                    <option key={department.id} value={department.id}>{department.name}</option>
+                  ))}
+                </select>
+              </FormField>
+
               <FormField label="Doctor" optional error={errors.doctor_id}>
-                <select value={form.doctor_id} onChange={(e) => setForm({ ...form, doctor_id: e.target.value })}>
+                <select value={form.doctor_id} onChange={changeDoctor}>
                   <option value="">Any available doctor</option>
-                  {doctors.map((d) => (
+                  {availableDoctors.map((d) => (
                     <option key={d.id} value={d.id}>
                       Dr. {d.name}{d.specialization ? ` (${d.specialization})` : ""}
                     </option>
@@ -236,7 +297,7 @@ export default function Appointments({ onMessage }) {
         <div className="panel-heading">
           <div>
             <h2>Appointments</h2>
-            <p>Mark a patient as arrived to send them to triage.</p>
+            <p>Record the patient’s arrival here. Patients assigned to a doctor go to that doctor’s queue; others go to triage.</p>
           </div>
 
           {!showForm && (
@@ -265,6 +326,7 @@ export default function Appointments({ onMessage }) {
                 <tr>
                   <th>When</th>
                   <th>Patient</th>
+                  <th>Department</th>
                   <th>Doctor</th>
                   <th>Status</th>
                   <th>Action</th>
@@ -282,10 +344,14 @@ export default function Appointments({ onMessage }) {
                       <small className="muted">{a.reason || a.patient?.card_number}</small>
                     </td>
 
+                    <td>{a.department?.name || "Any department"}</td>
+
                     <td>{a.doctor ? `Dr. ${a.doctor.name}` : "Any doctor"}</td>
 
                     <td>
-                      <span className={`status ${STATUS[a.status].className}`}>{STATUS[a.status].label}</span>
+                      <span className={`status ${STATUS[a.status]?.className ?? "status-deactivated"}`}>
+                        {STATUS[a.status]?.label ?? a.status}
+                      </span>
                     </td>
 
                     <td>

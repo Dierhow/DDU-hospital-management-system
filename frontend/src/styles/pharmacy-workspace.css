@@ -1,0 +1,148 @@
+/* ==========================================================
+   PHARMACY WORKSPACE
+   Everything starts with "ph-" so it never clashes with other roles.
+   ========================================================== */
+
+/* ----- Warning bars on the dashboard ----- */
+.ph-alert {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 4px solid #d04545;
+  border-radius: 4px;
+  background: #fbe9e7;
+  color: #bf3838;
+  font-size: 12px;
+}
+
+.ph-alert.warn { border-left-color: #e0a100; background: #fff7e6; color: #8a6414; }
+.ph-alert .text-button { color: inherit; }
+
+/* ----- Chips (stock status, flags) ----- */
+.ph-chip       { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.ph-chip.good  { background: #e2f7ed; color: #268663; }
+.ph-chip.warn  { background: #fff3dc; color: #a9751c; }
+.ph-chip.bad   { background: #ffe7e7; color: #c23c3c; }
+
+.ph-flags      { display: flex; gap: 6px; flex-wrap: wrap; }
+.ph-actions    { display: flex; gap: 6px; flex-wrap: wrap; }
+.ph-actions .button-small { white-space: nowrap; }
+
+.ph-danger        { border-color: #f0c5c1; background: #fff5f4; color: #bf3838; }
+.ph-danger:hover  { background: #ffe5e2; }
+
+/* ----- Stage tabs ----- */
+.ph-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 20px 0; }
+
+.ph-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dce4eb;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #607286;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ph-tabs button.on { background: #20aa98; border-color: #20aa98; color: #ffffff; }
+
+.ph-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #edf1f4;
+  color: #5b6b7c;
+  font-size: 10px;
+  text-align: center;
+}
+
+.ph-tabs button.on .ph-count { background: #ffffff33; color: #ffffff; }
+
+/* ----- Prescription detail ----- */
+.ph-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid #cdebe6;
+  border-radius: 8px;
+  background: #f2fbf9;
+}
+
+.ph-strip h3     { margin: 0; font-size: 15px; color: #26394d; }
+.ph-strip p      { margin: 4px 0 0; font-size: 11px; color: #5f7a76; }
+.ph-strip .grow  { flex: 1; min-width: 200px; }
+
+.ph-lines input,
+.ph-lines select {
+  width: 100%;
+  min-width: 90px;
+  border: 1px solid #dce4eb;
+  border-radius: 6px;
+  padding: 8px 9px;
+  font-size: 12px;
+  color: #33475b;
+  background: #ffffff;
+}
+
+.ph-lines input:disabled { background: #f4f7fb; }
+.ph-lines td             { vertical-align: top; }
+.ph-lines .num           { max-width: 100px; }
+
+.ph-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 4px 0;
+  font-size: 12px;
+  color: #607286;
+}
+
+.ph-total strong { font-size: 22px; color: #26394d; }
+
+.ph-banner {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ph-banner.warn { background: #fff7e6; border: 1px solid #f0d7a5; color: #8a6414; }
+.ph-banner.bad  { background: #fff5f5; border: 1px solid #f2c7c8; color: #a43238; }
+.ph-banner.good { background: #edf9f1; border: 1px solid #bfe3cc; color: #1e7448; }
+
+/* ----- Notifications page ----- */
+.ph-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.ph-note:last-child { border-bottom: 0; }
+
+.ph-note-icon  { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; }
+.ph-note-body  { flex: 1; min-width: 0; }
+.ph-note-body strong { display: block; font-size: 12px; color: #26394d; }
+.ph-note-body small  { display: block; margin-top: 3px; font-size: 10px; color: #8b99a8; line-height: 1.6; }
+
+/* icon colors, shared by the bell and the Notifications page */
+.med_expired .bell-icon,   .med_expired .ph-note-icon   { background: #ffe7e7; color: #c23c3c; }
+.med_expiring .bell-icon,  .med_expiring .ph-note-icon  { background: #fff0df; color: #b36b16; }
+.med_low .bell-icon,       .med_low .ph-note-icon       { background: #fff7e6; color: #a9751c; }
+.rx_new .bell-icon,        .rx_new .ph-note-icon        { background: #e9f3ff; color: #387fc3; }
+.bill_verified .bell-icon, .bill_verified .ph-note-icon { background: #e5f8f1; color: #219c82; }
+.bill_rejected .bell-icon, .bill_rejected .ph-note-icon { background: #ffe7e7; color: #c23c3c; }
+.bill_waiting .bell-icon,  .bill_waiting .ph-note-icon  { background: #f0ecff; color: #8a70c7; }
+.rx_rejected .bell-icon                                 { background: #ffe7e7; color: #c23c3c; }
+
+/* ----- Phones ----- */
+@media (max-width: 760px) {
+  .ph-lines select { min-width: 150px; }
+}

@@ -1,0 +1,136 @@
+/* ==========================================================
+   LABORATORY WORKSPACE
+   Everything starts with "lw-" so it never clashes with other roles.
+   ========================================================== */
+
+/* ----- Alerts on the dashboard ----- */
+.lw-alert {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-left: 4px solid #d04545;
+  border-radius: 4px;
+  background: #fbe9e7;
+  color: #bf3838;
+  font-size: 12px;
+}
+
+.lw-alert .text-button { color: #bf3838; }
+.lw-alert.warn { border-left-color: #e0a100; background: #fff7e6; color: #8a6414; }
+.lw-alert.warn .text-button { color: #8a6414; }
+
+/* ----- Stage tabs (To collect / In processing / ...) ----- */
+.lw-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 20px 0; }
+
+.lw-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dce4eb;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #607286;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lw-tabs button.on { background: #20aa98; border-color: #20aa98; color: #ffffff; }
+
+.lw-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #edf1f4;
+  color: #5b6b7c;
+  font-size: 10px;
+  text-align: center;
+}
+
+.lw-tabs button.on .lw-count { background: #ffffff33; color: #ffffff; }
+
+/* ----- Small tags ----- */
+.lw-tag        { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+.lw-tag.warn   { background: #fff3dc; color: #a9751c; }
+.lw-tag.bad    { background: #ffe7e7; color: #c23c3c; }
+.lw-tag.good   { background: #e2f7ed; color: #268663; }
+
+.lw-actions    { display: flex; flex-wrap: wrap; gap: 6px; }
+.lw-actions .button-small { white-space: nowrap; }
+
+.lw-danger        { border-color: #f0c5c1; background: #fff5f4; color: #bf3838; }
+.lw-danger:hover  { background: #ffe5e2; }
+
+.patient-table tr.lw-urgent td { background: #fff5f4; }
+
+/* ----- Result entry ----- */
+.lw-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid #cdebe6;
+  border-radius: 8px;
+  background: #f2fbf9;
+}
+
+.lw-strip h3       { margin: 0; font-size: 15px; color: #26394d; }
+.lw-strip p        { margin: 4px 0 0; font-size: 11px; color: #5f7a76; }
+.lw-strip .grow    { flex: 1; min-width: 200px; }
+
+.lw-flags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.consultation-form label.lw-flag {
+  display: block;
+  padding: 12px 14px;
+  border: 2px solid #dce4eb;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.lw-flag input   { position: absolute; opacity: 0; width: 0; height: 0; }
+.lw-flag strong  { display: block; font-size: 13px; color: #35495c; }
+.lw-flag small   { display: block; margin-top: 4px; font-size: 10px; font-weight: 500; color: #8b99a8; }
+
+.consultation-form label.lw-flag.on.normal   { border-color: #2e9e5b; background: #edf9f1; }
+.consultation-form label.lw-flag.on.abnormal { border-color: #e0a100; background: #fff7e6; }
+.consultation-form label.lw-flag.on.critical { border-color: #d04545; background: #fff0ee; }
+.lw-flag:focus-within                        { outline: 3px solid #83dacf; outline-offset: 2px; }
+
+/* ----- Pop-up select box (specimen) ----- */
+.dialog-field select {
+  width: 100%;
+  border: 1px solid #dce4eb;
+  border-radius: 6px;
+  padding: 11px 12px;
+  font-size: 13px;
+  color: #33475b;
+  background: #ffffff;
+}
+
+/* ----- Phones ----- */
+@media (max-width: 560px) {
+  .lw-flags { grid-template-columns: 1fr; }
+}
+
+/* ----- Billing ----- */
+.doctor_order .bell-icon       { background: #eaf1ff; color: #466fbd; }
+.accountant_verified .bell-icon { background: #e5f8f1; color: #219c82; }
+.accountant_rejected .bell-icon { background: #ffe7e7; color: #c23c3c; }
+
+.lw-chip       { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.lw-chip.good  { background: #e2f7ed; color: #268663; }
+.lw-chip.warn  { background: #fff3dc; color: #a9751c; }
+.lw-chip.bad   { background: #ffe7e7; color: #c23c3c; }
+
+.lw-banner       { padding: 12px 14px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.lw-banner.warn  { background: #fff7e6; border: 1px solid #f0d7a5; color: #8a6414; }
+.lw-banner.bad   { background: #fff5f5; border: 1px solid #f2c7c8; color: #a43238; }
+.lw-banner.good  { background: #edf9f1; border: 1px solid #bfe3cc; color: #1e7448; }
+
+.lw-total        { display: flex; justify-content: flex-end; align-items: baseline; gap: 12px; padding: 14px 4px 0; font-size: 12px; color: #607286; }
+.lw-total strong { font-size: 22px; color: #26394d; }
+
+.lw-price-input { width: 110px; border: 1px solid #dce4eb; border-radius: 6px; padding: 8px 9px; font-size: 12px; color: #33475b; }

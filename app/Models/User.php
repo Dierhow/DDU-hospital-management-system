@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -14,7 +15,6 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
-    // Every role the system knows.
     public const ROLES = [
         'admin',
         'doctor',
@@ -25,7 +25,6 @@ class User extends Authenticatable
         'accountant',
     ];
 
-    // Roles an administrator can create for other staff.
     public const STAFF_ROLES = [
         'doctor',
         'nurse',
@@ -45,6 +44,9 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'age',
+        'gender',
+        'department_id',
         'specialization',
         'occupation',
     ];
@@ -59,7 +61,15 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'age' => 'integer',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     public function hasRole(string $role): bool
@@ -67,10 +77,6 @@ class User extends Authenticatable
         return $this->role === $role;
     }
 
-    /**
-     * "Abdi" + "Hassen" + "Ali"  ->  "Abdi Hassen Ali"
-     * Used when an account is created and when it is edited.
-     */
     public static function fullNameFrom(array $data): string
     {
         return trim(implode(' ', array_filter([
@@ -80,27 +86,24 @@ class User extends Authenticatable
         ])));
     }
 
-    /**
-     * Creates a user row. The role is always chosen by the server,
-     * never taken from what the browser sends.
-     */
     public static function createAccount(array $data, string $role): self
     {
         $attributes = [
-            'first_name'     => $data['first_name'],
-            'middle_name'    => $data['middle_name'] ?? null,
-            'last_name'      => $data['last_name'],
-            'email'          => $data['email'],
-            'username'       => $data['username'],
-            'phone'          => $data['phone'],
+            'first_name' => $data['first_name'],
+            'middle_name' => $data['middle_name'] ?? null,
+            'last_name' => $data['last_name'],
+            'email' => $data['email'],
+            'username' => $data['username'],
+            'phone' => $data['phone'],
+            'age' => $data['age'] ?? null,
+            'gender' => $data['gender'] ?? null,
             'specialization' => $data['specialization'] ?? null,
-            'occupation'     => $data['occupation'] ?? null,
-            'role'           => $role,
-            'password'       => Hash::make($data['password']),
+            'occupation' => $data['occupation'] ?? null,
+            'role' => $role,
+            'department_id' => $data['department_id'] ?? null,
+            'password' => Hash::make($data['password']),
         ];
 
-        // Laravel's default users table also has a required `name` column.
-        // Fill it with the full name, but only if the column exists.
         if (Schema::hasColumn('users', 'name')) {
             $attributes['name'] = self::fullNameFrom($data);
         }

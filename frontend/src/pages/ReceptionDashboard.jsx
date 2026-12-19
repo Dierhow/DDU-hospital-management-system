@@ -60,7 +60,7 @@ export default function ReceptionDashboard({ firstName, refreshKey, onNavigate, 
         <div>
           <span className="welcome-label">FRONT DESK</span>
           <h2>Good day, {firstName} 👋</h2>
-          <p>Register patients, record arrivals and send everyone to triage. Emergencies never wait.</p>
+          <p>Register patients and record arrivals. Assigned doctor appointments go directly to their queue; other patients go to triage.</p>
         </div>
 
         <div className="welcome-icon">

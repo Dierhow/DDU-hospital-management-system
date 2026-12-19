@@ -95,8 +95,8 @@ export default function ReceptionApp({ user, onSignOut }) {
         menuTitle="FRONT DESK"
         tip={{
           icon: HeartPulse,
-          title: "Triage first",
-          text: "Every patient goes to triage before the OPD queue. Emergencies never wait.",
+          title: "Route appointments",
+          text: "Doctor-assigned appointments go to that doctor's queue. Other arrivals go to triage.",
         }}
         onNavigate={navigate}
         onClose={() => setMobileOpen(false)}
@@ -114,6 +114,7 @@ export default function ReceptionApp({ user, onSignOut }) {
           crumbRoot="Front desk"
           section={page}
           username={profile.username || fullName}
+          roleLabel="Receptionist"
           onMenuClick={() => setMobileOpen((open) => !open)}
           onSettings={() => navigate("Settings")}
           onSignOut={onSignOut}

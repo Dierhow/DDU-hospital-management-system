@@ -77,9 +77,14 @@ export default function AdminSidebar({
         <nav className="navigation" aria-label="Administrator navigation">
           {adminNavigation.map(([label, Icon]) => (
             <button
+              type="button"
               key={label}
               className={`nav-item ${page === label ? "active" : ""}`}
-              onClick={() => onNavigate(label)}
+              aria-current={page === label ? "page" : undefined}
+              onClick={() => {
+                onNavigate(label);
+                onClose?.();
+              }}
             >
               <Icon size={18} />
               <span>{label}</span>

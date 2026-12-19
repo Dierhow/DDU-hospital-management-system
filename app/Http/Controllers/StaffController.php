@@ -22,7 +22,7 @@ class StaffController extends Controller
         $user = User::createAccount($data, $data['role']);
 
         return response()->json([
-            'message' => 'Staff account created.',
+            'message' => 'Staff account created successfully.',
             'user'    => $user,
         ], 201);
     }
@@ -48,9 +48,12 @@ class StaffController extends Controller
             'email'          => $data['email'],
             'username'       => $data['username'],
             'phone'          => $data['phone'],
+            'age'            => $data['age'] ?? null,
+            'gender'         => $data['gender'] ?? null,
             'role'           => $data['role'],
             'specialization' => $data['specialization'] ?? null,
             'occupation'     => $data['occupation'] ?? null,
+            'department_id'  => $data['role'] === 'doctor' ? ($data['department_id'] ?? null) : null,
         ];
 
         if (Schema::hasColumn('users', 'name')) {

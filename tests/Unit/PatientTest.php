@@ -36,4 +36,29 @@ class PatientTest extends TestCase
 
         $this->assertNull($patient->age);
     }
+
+    public function test_stored_age_takes_precedence_over_date_of_birth(): void
+    {
+        Carbon::setTestNow('2026-11-12');
+
+        $patient = new Patient([
+            'age' => 31,
+            'date_of_birth' => '2000-11-13',
+        ]);
+
+        $this->assertSame(31, $patient->age);
+    }
+
+    public function test_it_casts_family_history_to_an_array_and_accepts_blood_group(): void
+    {
+        $patient = new Patient([
+            'family_history' => ['diabetes', 'other'],
+            'family_history_other' => 'Thyroid condition',
+            'blood_group' => 'O+',
+        ]);
+
+        $this->assertSame(['diabetes', 'other'], $patient->family_history);
+        $this->assertSame('Thyroid condition', $patient->family_history_other);
+        $this->assertSame('O+', $patient->blood_group);
+    }
 }

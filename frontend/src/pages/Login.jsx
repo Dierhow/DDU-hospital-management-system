@@ -95,11 +95,6 @@ const rolePaths = {
 
   laboratory: "/dashboard/laboratory",
 
-  lab: "/dashboard/laboratory",
-
-  lab_technician: "/dashboard/laboratory",
-
-  laboratory_technician: "/dashboard/laboratory",
 
   pharmacist: "/dashboard/pharmacy",
 

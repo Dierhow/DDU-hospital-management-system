@@ -52,6 +52,7 @@ function withQuery(path, params = {}) {
 export const adminApi = {
   me:             ()              => request("GET", "/user"),
   summary:        ()              => request("GET", "/admin/summary"),
+  departments:    ()              => request("GET", "/admin/departments"),
   reports:        (range)         => request("GET", withQuery("/admin/reports", { range })),
   staff:          (params)        => request("GET", withQuery("/admin/staff", params)),
   createStaff:    (form)          => request("POST", "/admin/staff", form),

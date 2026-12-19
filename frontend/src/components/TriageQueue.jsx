@@ -32,7 +32,7 @@ export default function TriageQueue({ initialVisit, onMessage }) {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [selected, setSelected] = useState(null);   // the visit being triaged
+  const [selected, setSelected] = useState(initialVisit ?? null); // the visit being triaged
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -51,10 +51,6 @@ export default function TriageQueue({ initialVisit, onMessage }) {
   }, [reloadKey]);
 
   // Arrived from the dashboard or "Patients in care" with a patient already chosen
-  useEffect(() => {
-    if (initialVisit) choose(initialVisit);
-  }, [initialVisit?.id]);
-
   function choose(visit) {
     setSelected(visit);
     setForm(EMPTY_FORM);
@@ -229,7 +225,7 @@ export default function TriageQueue({ initialVisit, onMessage }) {
         <div className="panel-heading">
           <div>
             <h2>Waiting for triage</h2>
-            <p>Oldest arrival first. Every patient must be assessed before the OPD queue.</p>
+            <p>Oldest arrival first. Walk-ins and department-only appointments are assessed here.</p>
           </div>
         </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,8 @@ class AdminController extends Controller
     // Columns that are safe to send to the browser.
     private const LIST_COLUMNS = [
         'id', 'name', 'first_name', 'middle_name', 'last_name',
-        'username', 'email', 'phone', 'role', 'is_active', 'created_at',
+        'username', 'email', 'phone', 'age', 'gender', 'role', 'specialization', 'occupation', 'department_id',
+        'is_active', 'created_at',
     ];
 
     /**
@@ -40,6 +42,16 @@ class AdminController extends Controller
     }
 
     /**
+     * GET /api/admin/departments   (for the doctor's department box)
+     */
+    public function departments()
+    {
+        return response()->json(
+            Department::where('is_active', true)->orderBy('name')->get(['id', 'name'])
+        );
+    }
+
+    /**
      * GET /api/admin/staff?search=&role=
      */
     public function staff(Request $request)
@@ -57,7 +69,9 @@ class AdminController extends Controller
             $query->where(function ($q) use ($term) {
                 $q->where('name', 'ilike', $term)
                   ->orWhere('username', 'ilike', $term)
-                  ->orWhere('email', 'ilike', $term);
+                  ->orWhere('email', 'ilike', $term)
+                  ->orWhere('specialization', 'ilike', $term)
+                  ->orWhere('occupation', 'ilike', $term);
             });
         }
 

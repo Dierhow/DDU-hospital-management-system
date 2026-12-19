@@ -136,6 +136,7 @@ export default function AdminApp({ user, onSignOut }) {
           <PageHeading
             title={page}
             subtitle={PAGE_INFO[page]}
+            eyebrow="ADMINISTRATOR WORKSPACE"
           />
 
           {notice && (

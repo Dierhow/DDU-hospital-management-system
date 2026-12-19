@@ -3,7 +3,7 @@ import { ChevronDown, LogOut, Settings } from "lucide-react";
 
 import ConfirmDialog from "./ConfirmDialog";
 
-export default function HeaderUserMenu({ username, onSettings, onSignOut }) {
+export default function HeaderUserMenu({ username, roleLabel, onSettings, onSignOut }) {
   const [isOpen, setIsOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -50,7 +50,10 @@ export default function HeaderUserMenu({ username, onSettings, onSignOut }) {
           aria-controls="header-account-menu"
           onClick={() => setIsOpen((open) => !open)}
         >
-          <span className="header-account-name">{username || "Account"}</span>
+          <span className="header-account-copy">
+            {roleLabel && <small className="header-account-role">{roleLabel}</small>}
+            <span className="header-account-name">{username || "Account"}</span>
+          </span>
           <ChevronDown size={16} aria-hidden="true" />
         </button>
 

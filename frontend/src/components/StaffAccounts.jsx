@@ -16,9 +16,12 @@ const EMPTY_FORM = {
   email: "",
   username: "",
   phone: "",
+  age: "",
+  gender: "",
   role: "",
   specialization: "",
   occupation: "",
+  department_id: "",
   password: "",
   password_confirmation: "",
 };
@@ -32,9 +35,12 @@ function formFrom(person) {
     email: person.email ?? "",
     username: person.username ?? "",
     phone: person.phone ?? "",
+    age: person.age ?? "",
+    gender: person.gender ?? "",
     role: person.role ?? "",
     specialization: person.specialization ?? "",
     occupation: person.occupation ?? "",
+    department_id: person.department_id ?? "",
     password: "",
     password_confirmation: "",
   };
@@ -55,6 +61,8 @@ export default function StaffAccounts() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [departments, setDepartments] = useState([]);
+  const [departmentError, setDepartmentError] = useState("");
 
   const [deleting, setDeleting] = useState(null);   // the person waiting for "are you sure?"
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -82,6 +90,24 @@ export default function StaffAccounts() {
       clearTimeout(timer);
     };
   }, [search, roleFilter, reloadKey]);
+
+  // Departments for the doctor's department box
+  useEffect(() => {
+    let cancelled = false;
+
+    adminApi.departments()
+      .then((data) => {
+        if (!cancelled) {
+          setDepartments(data);
+          setDepartmentError("");
+        }
+      })
+      .catch((e) => { if (!cancelled) setDepartmentError(e.message); });
+
+    return () => { cancelled = true; };
+  }, []);
+
+  const departmentName = (id) => departments.find((d) => String(d.id) === String(id))?.name;
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
@@ -116,6 +142,7 @@ export default function StaffAccounts() {
 
     const found = {};
     if (!form.role) found.role = "Choose a role.";
+    if (form.role === "doctor" && !form.department_id) found.department_id = "Choose the doctor's department.";
     if (form.password !== form.password_confirmation) found.password_confirmation = "Passwords do not match.";
     if (!editing && !form.password) found.password = "Enter a password.";
     setErrors(found);
@@ -127,8 +154,8 @@ export default function StaffAccounts() {
         await adminApi.updateStaff(editing.id, form);
         setMessage("Staff account updated.");
       } else {
-        await adminApi.createStaff(form);
-        setMessage("Staff account created. They can sign in with their username and password.");
+        const result = await adminApi.createStaff(form);
+        setMessage(`${result.message} Username: ${form.username}. They can sign in with their username and password.`);
       }
 
       closeForm();
@@ -216,6 +243,20 @@ export default function StaffAccounts() {
             </div>
 
             <div className="form-grid">
+              <FormField label="Age" optional error={errors.age}>
+                <input type="number" min="0" max="150" value={form.age} onChange={set("age")} />
+              </FormField>
+
+              <FormField label="Gender" optional error={errors.gender}>
+                <select value={form.gender} onChange={set("gender")}>
+                  <option value="">Select gender</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                </select>
+              </FormField>
+            </div>
+
+            <div className="form-grid">
               <FormField label="Username" error={errors.username}>
                 <input value={form.username} onChange={set("username")} placeholder="eg. selam.tadesse" maxLength={50} required />
               </FormField>
@@ -229,6 +270,17 @@ export default function StaffAccounts() {
                 </select>
               </FormField>
             </div>
+
+            {form.role === "doctor" && (
+              <FormField label="Department" error={errors.department_id || departmentError}>
+                <select value={form.department_id} onChange={set("department_id")}>
+                  <option value="">Select the doctor's department</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </FormField>
+            )}
 
             <div className="form-grid">
               <FormField label="Occupation" optional error={errors.occupation}>
@@ -323,6 +375,7 @@ export default function StaffAccounts() {
                   <th>Staff member</th>
                   <th>Role</th>
                   <th>Contact</th>
+                  <th>Age / gender</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
@@ -344,11 +397,11 @@ export default function StaffAccounts() {
                     <td>
                       {ROLE_LABELS[p.role] ?? p.role}
 
-                      {(p.occupation || p.specialization) && (
+                      {(p.department_id || p.occupation || p.specialization) && (
                         <>
                           <br />
                           <small className="muted">
-                            {[p.occupation, p.specialization].filter(Boolean).join(" · ")}
+                            {[departmentName(p.department_id), p.occupation, p.specialization].filter(Boolean).join(" · ")}
                           </small>
                         </>
                       )}
@@ -359,6 +412,8 @@ export default function StaffAccounts() {
                       <br />
                       <small className="muted">{p.phone}</small>
                     </td>
+
+                    <td>{p.age ?? "—"} / {p.gender ? p.gender[0].toUpperCase() + p.gender.slice(1) : "—"}</td>
 
                     <td>
                       <span className={`status ${p.is_active ? "status-active" : "status-deactivated"}`}>

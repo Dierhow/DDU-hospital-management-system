@@ -10,6 +10,8 @@
   --navy: #203e56;
   --teal: #24b8a5;
   --border: #e5eaf0;
+  --interaction-yellow: #ffe16b;
+  --interaction-pink: #f28ab5;
 }
 
 * {
@@ -30,9 +32,46 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {
-  outline: 3px solid #83dacf;
+button:not(:disabled),
+a[href],
+[role="button"],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+html body button:enabled:not([aria-disabled="true"]):hover,
+html body [role="button"]:not([aria-disabled="true"]):hover {
+  background-image: linear-gradient(110deg, var(--interaction-yellow), var(--interaction-pink));
+  border-color: var(--interaction-pink);
+  color: #293344;
+  box-shadow: 0 3px 12px #f28ab566;
+}
+
+html body a[href]:hover {
+  color: #a63f70;
+  text-decoration-color: var(--interaction-yellow);
+  text-underline-offset: 3px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--interaction-pink);
+}
+
+html body button:focus-visible:enabled:not([aria-disabled="true"]),
+html body input:focus-visible:enabled:not([aria-disabled="true"]),
+html body textarea:focus-visible:enabled:not([aria-disabled="true"]),
+html body select:focus-visible:enabled:not([aria-disabled="true"]),
+html body [role="button"]:focus-visible:not([aria-disabled="true"]),
+html body a[href]:focus-visible {
+  outline: 3px solid var(--interaction-pink);
   outline-offset: 2px;
+  box-shadow: 0 0 0 6px #ffe16b80;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 .app-shell {
@@ -50,7 +89,79 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   flex-direction: column;
   z-index: 100;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #24b8a5 #ffffff18;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #ffffff18;
+  border-radius: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #24b8a5b8;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: #55d4c2;
+}
+
+.sidebar.sidebar-collapsed {
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.app-shell.sidebar-collapsed .main-content {
+  margin-left: 0;
+}
+
+.app-shell.sidebar-collapsed .main-content .topbar {
+  left: 0;
+  padding-left: 58px;
+}
+
+.sidebar-collapse-button {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #ffffff30;
+  border-radius: 7px;
+  background: #ffffff0c;
+  color: #d9e5ee;
+}
+
+.sidebar-reopen-button {
+  position: fixed;
+  top: 18px;
+  left: 14px;
+  z-index: 110;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #ffffff;
+  box-shadow: 0 3px 12px #142b3d30;
+}
+
+@media (min-width: 761px) {
+  .sidebar .brand {
+    padding-right: 8px;
+  }
 }
 
 .brand {
@@ -66,6 +177,39 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   color: white;
 }
 
+.brand-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  padding: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 3px 10px #00000020;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-logo:hover {
+  transform: scale(1.08) rotate(-5deg);
+  box-shadow: 0 0 15px #55d4c260;
+}
+
+@media (max-width: 760px) {
+  .brand-logo {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .brand-mark {
   color: var(--teal);
   font-size: 25px;
@@ -77,7 +221,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 
 .doctor-profile,
-.nurse-profile {
+.workspace-profile {
   margin: 20px 14px 25px;
   padding: 13px 10px;
   display: flex;
@@ -105,14 +249,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 
 .doctor-profile strong,
-.nurse-profile strong {
+.workspace-profile strong {
   display: block;
   font-size: 12px;
   color: white;
 }
 
 .doctor-profile small,
-.nurse-profile small {
+.workspace-profile small {
   display: block;
   margin-top: 5px;
   color: #b6c7d4;
@@ -474,8 +618,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   white-space: nowrap;
 }
 
-.patient-table tbody tr:hover {
-  background: #fbfdfd;
+html body #root table tbody tr:hover > td {
+  background-image: linear-gradient(110deg, #ffe9a8, #ffd1e1);
+  color: #293344;
 }
 
 .table-patient {
@@ -1092,6 +1237,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 
 @media (max-width:760px) {
+  .sidebar-collapse-button,
+  .sidebar-reopen-button {
+    display: none !important;
+  }
+
   .sidebar {
     width: 260px;
     transform: translateX(-100%);
@@ -1100,6 +1250,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   }
   .sidebar.sidebar-open {
     transform: translateX(0);
+  }
+
+  .sidebar.sidebar-collapsed.sidebar-open {
+    pointer-events: auto;
   }
   .sidebar-close {
     display: inline-grid !important;

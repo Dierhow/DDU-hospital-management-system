@@ -1,10 +1,10 @@
 import { X } from "lucide-react";
 
-export default function PageHeading({ title, subtitle, onClose }) {
+export default function PageHeading({ title, subtitle, onClose, eyebrow }) {
   return (
     <div className="page-heading">
       <div>
-        <span className="eyebrow">DOCTOR WORKSPACE</span>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>

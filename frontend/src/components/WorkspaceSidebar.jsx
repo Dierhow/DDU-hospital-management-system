@@ -59,16 +59,27 @@ export default function WorkspaceSidebar({
           </button>
         </div>
 
-        {roleLabel === "Nurse" && profile && (
-          <div className="nurse-profile">
+        {(roleLabel === "Nurse" || roleLabel === "Laboratory staff") && profile && (
+          <div className="workspace-profile">
             <div className="avatar">{profile.initials}</div>
 
             <div>
               <strong>{profile.name}</strong>
-              <small>Nurse</small>
+              <small>{roleLabel}</small>
             </div>
 
             <span className="online-dot" />
+          </div>
+        )}
+
+        {roleLabel === "Doctor" && profile && (
+          <div className="doctor-sidebar-profile">
+            <div className="avatar">{profile.initials}</div>
+            <div className="doctor-sidebar-profile-details">
+              <strong>{profile.name}</strong>
+              <small>{profile.roleLabel}</small>
+              <small>@{profile.username}</small>
+            </div>
           </div>
         )}
 
@@ -77,9 +88,14 @@ export default function WorkspaceSidebar({
         <nav className="navigation" aria-label={`${roleLabel} navigation`}>
           {items.map(([label, Icon]) => (
             <button
+              type="button"
               key={label}
               className={`nav-item ${page === label ? "active" : ""}`}
-              onClick={() => onNavigate(label)}
+              aria-current={page === label ? "page" : undefined}
+              onClick={() => {
+                onNavigate(label);
+                onClose?.();
+              }}
             >
               <Icon size={18} />
               <span>{label}</span>

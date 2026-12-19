@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\NursingNote;
 use App\Models\TriageAssessment;
 use App\Models\Visit;
@@ -12,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class NurseController extends Controller
 {
-    private const PATIENT = 'patient:id,card_number,first_name,middle_name,last_name,gender,date_of_birth';
+    private const PATIENT = 'patient:id,card_number,first_name,middle_name,last_name,gender,age,date_of_birth';
 
     // Emergency first, then urgent, then routine
     private const PRIORITY_ORDER = "case priority when 'emergency' then 0 when 'urgent' then 1 else 2 end";
@@ -26,10 +27,10 @@ class NurseController extends Controller
 
         return response()->json([
             'stats' => [
-                'waiting_triage'      => Visit::where('status', 'waiting_triage')->count(),
-                'my_triage_today'     => TriageAssessment::where('nurse_id', $request->user()->id)->whereDate('created_at', $today)->count(),
+                'waiting_triage' => Visit::where('status', 'waiting_triage')->count(),
+                'my_triage_today' => TriageAssessment::where('nurse_id', $request->user()->id)->whereDate('created_at', $today)->count(),
                 'emergencies_waiting' => Visit::where('status', 'in_queue')->where('priority', 'emergency')->count(),
-                'escalations_today'   => TriageAssessment::where('escalated', true)->whereDate('created_at', $today)->count()
+                'escalations_today' => TriageAssessment::where('escalated', true)->whereDate('created_at', $today)->count()
                                        + NursingNote::where('is_escalation', true)->whereDate('created_at', $today)->count(),
             ],
             'waiting' => Visit::with(self::PATIENT)
@@ -56,8 +57,8 @@ class NurseController extends Controller
 
         if ($request->input('scope') === 'care') {
             $query->whereIn('status', ['in_queue', 'in_consultation'])
-                  ->orderByRaw(self::PRIORITY_ORDER)
-                  ->orderBy('arrived_at');
+                ->orderByRaw(self::PRIORITY_ORDER)
+                ->orderBy('arrived_at');
         } else {
             $query->where('status', 'waiting_triage')->orderBy('arrived_at');
         }
@@ -76,17 +77,17 @@ class NurseController extends Controller
         }
 
         $data = $request->validate([
-            'temperature'      => ['nullable', 'numeric', 'between:30,45'],
-            'systolic'         => ['nullable', 'integer', 'between:50,260', 'required_with:diastolic'],
-            'diastolic'        => ['nullable', 'integer', 'between:30,160', 'required_with:systolic'],
-            'pulse'            => ['nullable', 'integer', 'between:20,250'],
+            'temperature' => ['nullable', 'numeric', 'between:30,45'],
+            'systolic' => ['nullable', 'integer', 'between:50,260', 'required_with:diastolic'],
+            'diastolic' => ['nullable', 'integer', 'between:30,160', 'required_with:systolic'],
+            'pulse' => ['nullable', 'integer', 'between:20,250'],
             'respiratory_rate' => ['nullable', 'integer', 'between:5,80'],
-            'spo2'             => ['nullable', 'integer', 'between:50,100'],
-            'weight_kg'        => ['nullable', 'numeric', 'between:1,400'],
-            'pain_score'       => ['nullable', 'integer', 'between:0,10'],
-            'symptoms'         => ['required', 'string', 'max:1000'],
-            'notes'            => ['nullable', 'string', 'max:1000'],
-            'priority'         => ['required', Rule::in(['emergency', 'urgent', 'routine'])],
+            'spo2' => ['nullable', 'integer', 'between:50,100'],
+            'weight_kg' => ['nullable', 'numeric', 'between:1,400'],
+            'pain_score' => ['nullable', 'integer', 'between:0,10'],
+            'symptoms' => ['required', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'priority' => ['required', Rule::in(['emergency', 'urgent', 'routine'])],
         ]);
 
         if (isset($data['systolic'], $data['diastolic']) && $data['systolic'] <= $data['diastolic']) {
@@ -99,16 +100,17 @@ class NurseController extends Controller
 
         DB::transaction(function () use ($data, $visit, $request, $emergency) {
             TriageAssessment::create($data + [
-                'visit_id'   => $visit->id,
+                'visit_id' => $visit->id,
                 'patient_id' => $visit->patient_id,
-                'nurse_id'   => $request->user()->id,
-                'escalated'  => $emergency,
+                'nurse_id' => $request->user()->id,
+                'escalated' => $emergency,
             ]);
 
             $visit->update([
-                'status'       => 'in_queue',
-                'priority'     => $data['priority'],
+                'status' => 'in_queue',
+                'priority' => $data['priority'],
                 'is_emergency' => $emergency || $visit->is_emergency,
+                'department_id' => $visit->department_id ?? Department::generalId(),
             ]);
         });
 
@@ -135,9 +137,9 @@ class NurseController extends Controller
         }
 
         NursingNote::create([
-            'visit_id'      => $visit->id,
-            'nurse_id'      => $request->user()->id,
-            'note'          => $data['note'],
+            'visit_id' => $visit->id,
+            'nurse_id' => $request->user()->id,
+            'note' => $data['note'],
             'is_escalation' => false,
         ]);
 
@@ -164,17 +166,17 @@ class NurseController extends Controller
 
         DB::transaction(function () use ($visit, $data, $request) {
             NursingNote::create([
-                'visit_id'      => $visit->id,
-                'nurse_id'      => $request->user()->id,
-                'note'          => 'ESCALATED TO EMERGENCY: ' . $data['reason'],
+                'visit_id' => $visit->id,
+                'nurse_id' => $request->user()->id,
+                'note' => 'ESCALATED TO EMERGENCY: '.$data['reason'],
                 'is_escalation' => true,
             ]);
 
             $visit->update([
-                'priority'     => 'emergency',
+                'priority' => 'emergency',
                 'is_emergency' => true,
                 // a patient who was not triaged yet goes straight to the doctor's queue
-                'status'       => $visit->status === 'waiting_triage' ? 'in_queue' : $visit->status,
+                'status' => $visit->status === 'waiting_triage' ? 'in_queue' : $visit->status,
             ]);
         });
 

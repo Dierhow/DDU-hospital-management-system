@@ -4,12 +4,14 @@ import { request, withQuery } from "./http";
 export const receptionApi = {
   me:                 ()                => request("GET", "/user"),
   summary:            ()                => request("GET", "/reception/summary"),
+  departments:        ()                => request("GET", "/reception/departments"),
   doctors:            ()                => request("GET", "/reception/doctors"),
 
   patients:           (search)          => request("GET", withQuery("/reception/patients", { search })),
   registerPatient:    (form)            => request("POST", "/reception/patients", form),
   updatePatient:      (id, form)        => request("PUT", `/reception/patients/${id}`, form),
-  recordArrival:      (id, complaint)   => request("POST", `/reception/patients/${id}/arrival`, { complaint }),
+  deletePatient:      (id)              => request("DELETE", `/reception/patients/${id}`),
+  recordArrival:      (id, complaint, departmentId) => request("POST", `/reception/patients/${id}/arrival`, { complaint, department_id: departmentId }),
 
   appointments:       (range)           => request("GET", withQuery("/reception/appointments", { range })),
   bookAppointment:    (form)            => request("POST", "/reception/appointments", form),

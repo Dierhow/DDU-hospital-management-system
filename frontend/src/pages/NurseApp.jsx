@@ -16,7 +16,7 @@ import { nurseApi } from "../services/nurseApi";
 
 const PAGE_INFO = {
   "Dashboard":        "Today at the nursing station.",
-  "Triage":           "Record vital signs, symptoms and priority for every arriving patient.",
+  "Triage":           "Record vital signs, symptoms and priority for walk-ins and unassigned arrivals.",
   "Patients in care": "Observations, escalation and re-triage for patients in the queue.",
   "Settings":         "Manage your profile and password.",
 };
@@ -69,7 +69,15 @@ export default function NurseApp({ user, onSignOut }) {
     fullName.slice(0, 2).toUpperCase();
 
   function renderContent() {
-    if (page === "Triage") return <TriageQueue initialVisit={triageTarget} onMessage={showNotice} />;
+    if (page === "Triage") {
+      return (
+        <TriageQueue
+          key={triageTarget?.id ?? "triage-list"}
+          initialVisit={triageTarget}
+          onMessage={showNotice}
+        />
+      );
+    }
     if (page === "Patients in care") return <PatientCare onMessage={showNotice} onRetriage={startTriage} />;
 
     if (page === "Settings") {
@@ -99,8 +107,8 @@ export default function NurseApp({ user, onSignOut }) {
         menuTitle="NURSING"
         tip={{
           icon: Activity,
-          title: "Triage every patient",
-          text: "Every OPD arrival is assessed. If a patient looks critical, escalate at once.",
+          title: "Triage unassigned arrivals",
+          text: "Walk-ins and department-only appointments are assessed here. Escalate critical patients at once.",
         }}
         onNavigate={navigate}
         onClose={() => setMobileOpen(false)}

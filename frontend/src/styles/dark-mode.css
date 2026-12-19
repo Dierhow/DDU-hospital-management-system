@@ -88,8 +88,9 @@ html[data-theme="dark"] .patient-table th {
   color: #aab9c5;
 }
 
-html[data-theme="dark"] .patient-table tbody tr:hover {
-  background: #243541;
+html[data-theme="dark"] body #root table tbody tr:hover > td {
+  background-image: linear-gradient(110deg, #55491e, #59364a);
+  color: #edf3f7;
 }
 
 html[data-theme="dark"] .consultation-form label,
@@ -182,6 +183,52 @@ html[data-theme="dark"] .dialog p {
 
 html[data-theme="dark"] .role-bar {
   background: #344452;
+}
+
+html[data-theme="dark"] .bell-panel,
+html[data-theme="dark"] .bell-item,
+html[data-theme="dark"] .lab-picker,
+html[data-theme="dark"] .lab-picker-top,
+html[data-theme="dark"] .consultation-form label.lab-option,
+html[data-theme="dark"] .consultation-form label.outcome-card {
+  background: #1b2934;
+  border-color: #344452;
+  color: #d3dee6;
+}
+
+html[data-theme="dark"] .bell-panel h3,
+html[data-theme="dark"] .bell-item strong,
+html[data-theme="dark"] .outcome-card strong,
+html[data-theme="dark"] .doc-section-title {
+  color: #e2eaf0;
+  border-color: #344452;
+}
+
+html[data-theme="dark"] .bell-item {
+  border-bottom-color: #344452;
+}
+
+html[data-theme="dark"] .bell-item:hover,
+html[data-theme="dark"] .consultation-form label.lab-option.on,
+html[data-theme="dark"] .consultation-form label.outcome-card.on {
+  background: #263641;
+}
+
+html[data-theme="dark"] .bell-empty,
+html[data-theme="dark"] .bell-item small,
+html[data-theme="dark"] .outcome-card small,
+html[data-theme="dark"] .doc-section-hint {
+  color: #aab9c5;
+}
+
+html[data-theme="dark"] .medical-record-consultation {
+  border-color: #344452;
+}
+
+html[data-theme="dark"] .prescription-draft-row input {
+  background: #17232d;
+  border-color: #425463;
+  color: #e2eaf0;
 }
 
 @media (prefers-reduced-motion: reduce) {

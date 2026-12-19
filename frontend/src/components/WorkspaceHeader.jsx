@@ -7,6 +7,7 @@ export default function WorkspaceHeader({
   crumbRoot,
   section,
   username,
+  roleLabel,
   actions = null,
   onMenuClick,
   onSettings,
@@ -30,6 +31,7 @@ export default function WorkspaceHeader({
         <ThemeToggle />
         <HeaderUserMenu
           username={username}
+          roleLabel={roleLabel}
           onSettings={onSettings}
           onSignOut={onSignOut}
         />

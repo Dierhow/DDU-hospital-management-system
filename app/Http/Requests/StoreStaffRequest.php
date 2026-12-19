@@ -30,6 +30,8 @@ class StoreStaffRequest extends FormRequest
             'email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
             'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9_.]+$/', 'unique:users,username'],
             'phone' => ['required', 'string', 'regex:/^\\+?[0-9\\s\\-]{9,15}$/'],
+            'age' => ['nullable', 'integer', 'between:0,150'],
+            'gender' => ['nullable', Rule::in(['male', 'female'])],
             'role' => [
                 'required',
                 Rule::in([
@@ -41,6 +43,7 @@ class StoreStaffRequest extends FormRequest
                     'accountant',
                 ]),
             ],
+            'department_id' => ['nullable', 'required_if:role,doctor', 'integer', 'exists:departments,id'],
             'specialization' => ['nullable', 'string', 'max:120'],
             'occupation' => ['nullable', 'string', 'max:120'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],

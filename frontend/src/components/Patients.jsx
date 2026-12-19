@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { ClipboardList, Pencil, Search, UserPlus } from "lucide-react";
+import { ClipboardList, Pencil, Search, Trash2, UserPlus } from "lucide-react";
 
 import "../styles/reception.css";
 
 import FormField from "./FormField";
 import FormDialog from "./FormDialog";
+import ConfirmDialog from "./ConfirmDialog";
 import { receptionApi } from "../services/receptionApi";
 import { TODAY_ISO } from "../utils/format";
 
@@ -14,14 +15,32 @@ const EMPTY_FORM = {
   middle_name: "",
   last_name: "",
   gender: "",
+  age: "",
   date_of_birth: "",
   phone: "",
   address: "",
   emergency_contact_name: "",
   emergency_contact_phone: "",
+  blood_group: "",
+  family_history: [],
+  family_history_other: "",
   complaint: "",
   send_to_triage: true,
 };
+
+const FAMILY_HISTORY_OPTIONS = [
+  ["diabetes", "Diabetes"],
+  ["hypertension", "High blood pressure"],
+  ["heart_disease", "Heart disease"],
+  ["asthma", "Asthma"],
+  ["cancer", "Cancer"],
+  ["sickle_cell_disease", "Sickle cell disease"],
+  ["kidney_disease", "Kidney disease"],
+  ["epilepsy", "Epilepsy"],
+  ["tuberculosis", "Tuberculosis"],
+  ["hiv_aids", "HIV/AIDS"],
+  ["other", "Other"],
+];
 
 // A row from the database -> the form's values.
 function formFrom(patient) {
@@ -31,11 +50,15 @@ function formFrom(patient) {
     middle_name: patient.middle_name ?? "",
     last_name: patient.last_name ?? "",
     gender: patient.gender ?? "",
+    age: patient.age ?? "",
     date_of_birth: patient.date_of_birth ?? "",
     phone: patient.phone ?? "",
     address: patient.address ?? "",
     emergency_contact_name: patient.emergency_contact_name ?? "",
     emergency_contact_phone: patient.emergency_contact_phone ?? "",
+    blood_group: patient.blood_group ?? "",
+    family_history: patient.family_history ?? [],
+    family_history_other: patient.family_history_other ?? "",
     complaint: "",
     send_to_triage: false,
   };
@@ -57,8 +80,30 @@ export default function Patients({ onMessage }) {
 
   const [arrivalFor, setArrivalFor] = useState(null); // patient for the "record arrival" pop-up
   const [complaint, setComplaint] = useState("");
+  const [arrivalDepartmentId, setArrivalDepartmentId] = useState("");
   const [arrivalBusy, setArrivalBusy] = useState(false);
   const [arrivalError, setArrivalError] = useState("");
+  const [departments, setDepartments] = useState([]);
+  const [departmentError, setDepartmentError] = useState("");
+  const [deletingPatient, setDeletingPatient] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    receptionApi.departments()
+      .then((data) => {
+        if (!cancelled) {
+          setDepartments(data);
+          setDepartmentError("");
+        }
+      })
+      .catch((e) => { if (!cancelled) setDepartmentError(e.message); });
+
+    return () => { cancelled = true; };
+  }, []);
+
+  const generalDepartmentId = String(departments.find((department) => department.name === "General OPD")?.id ?? "");
 
   // Search the database (waits 0.3 s after typing).
   useEffect(() => {
@@ -86,10 +131,22 @@ export default function Patients({ onMessage }) {
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
+  function toggleFamilyHistory(condition) {
+    const familyHistory = form.family_history.includes(condition)
+      ? form.family_history.filter((item) => item !== condition)
+      : [...form.family_history, condition];
+
+    setForm({
+      ...form,
+      family_history: familyHistory,
+      family_history_other: familyHistory.includes("other") ? form.family_history_other : "",
+    });
+  }
+
   // ----- Open / close the form -----
   function openCreate() {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, department_id: generalDepartmentId });
     setErrors({});
     setDuplicates(null);
     setShowForm(true);
@@ -149,16 +206,31 @@ export default function Patients({ onMessage }) {
       return;
     }
 
+    if (form.age === "" || !Number.isInteger(Number(form.age)) || Number(form.age) < 0 || Number(form.age) > 150) {
+      setErrors({ age: "Enter an age from 0 to 150." });
+      return;
+    }
+
+    if (!editing && form.send_to_triage && !form.department_id) {
+      setErrors({ department_id: "Choose the department for this patient." });
+      return;
+    }
+
     setErrors({});
     save();
   }
 
   // The patient already exists: just record the arrival.
   async function recordExistingArrival(existing) {
+    if (!form.department_id) {
+      setErrors({ department_id: "Choose the department for this patient." });
+      return;
+    }
+
     setSaving(true);
 
     try {
-      const result = await receptionApi.recordArrival(existing.id, form.complaint.trim() || "Not stated");
+      const result = await receptionApi.recordArrival(existing.id, form.complaint.trim() || "Not stated", form.department_id);
       onMessage(result.message);
       closeForm();
       setReloadKey((k) => k + 1);
@@ -173,16 +245,22 @@ export default function Patients({ onMessage }) {
   function openArrival(patient) {
     setArrivalFor(patient);
     setComplaint("");
+    setArrivalDepartmentId(generalDepartmentId);
     setArrivalError("");
   }
 
   async function submitArrival(event) {
     event.preventDefault();
+    if (!arrivalDepartmentId) {
+      setArrivalError("Choose the department for this patient.");
+      return;
+    }
+
     setArrivalBusy(true);
     setArrivalError("");
 
     try {
-      const result = await receptionApi.recordArrival(arrivalFor.id, complaint.trim());
+      const result = await receptionApi.recordArrival(arrivalFor.id, complaint.trim(), arrivalDepartmentId);
       onMessage(result.message);
       setArrivalFor(null);
       setReloadKey((k) => k + 1);
@@ -190,6 +268,23 @@ export default function Patients({ onMessage }) {
       setArrivalError(e.fields?.complaint || e.message);
     } finally {
       setArrivalBusy(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deletingPatient || deleteBusy) return;
+
+    setDeleteBusy(true);
+    try {
+      const result = await receptionApi.deletePatient(deletingPatient.id);
+      setPatients((current) => current.filter((patient) => patient.id !== deletingPatient.id));
+      onMessage(result.message);
+      setDeletingPatient(null);
+    } catch (e) {
+      onMessage(e.message);
+      setDeletingPatient(null);
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -231,6 +326,10 @@ export default function Patients({ onMessage }) {
                 </select>
               </FormField>
 
+              <FormField label="Age (years)" error={errors.age}>
+                <input type="number" min="0" max="150" value={form.age} onChange={set("age")} required />
+              </FormField>
+
               <FormField label="Date of birth" optional error={errors.date_of_birth}>
                 <input type="date" value={form.date_of_birth} onChange={set("date_of_birth")} max={TODAY_ISO} />
               </FormField>
@@ -254,6 +353,47 @@ export default function Patients({ onMessage }) {
               </FormField>
             </div>
 
+            <div className="form-grid">
+              <FormField label="Blood group" optional error={errors.blood_group}>
+                <select value={form.blood_group} onChange={set("blood_group")}>
+                  <option value="">Not recorded</option>
+                  {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((group) => (
+                    <option key={group} value={group}>{group}</option>
+                  ))}
+                </select>
+              </FormField>
+            </div>
+
+            <fieldset className="family-history">
+              <legend>Family medical history <span className="optional">(optional)</span></legend>
+              <p className="form-hint">
+                Select conditions reported in close relatives. This is family history, not a diagnosis for the patient.
+                HIV/AIDS is not inherited.
+              </p>
+              <div className="family-history-options">
+                {FAMILY_HISTORY_OPTIONS.map(([value, label]) => (
+                  <label className="check" key={value}>
+                    <input
+                      type="checkbox"
+                      checked={form.family_history.includes(value)}
+                      onChange={() => toggleFamilyHistory(value)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {form.family_history.includes("other") && (
+                <FormField label="Other family condition" error={errors.family_history_other}>
+                  <input
+                    value={form.family_history_other}
+                    onChange={set("family_history_other")}
+                    placeholder="Describe the condition"
+                  />
+                </FormField>
+              )}
+              {errors.family_history && <small className="field-error">{errors.family_history}</small>}
+            </fieldset>
+
             {/* Only for a new patient: record the arrival at the same time */}
             {!editing && (
               <div className="arrival-box">
@@ -265,6 +405,17 @@ export default function Patients({ onMessage }) {
                   />
                   Patient is here now: send to triage
                 </label>
+
+                {(form.send_to_triage || duplicates) && (
+                  <FormField label="Department" error={errors.department_id || departmentError}>
+                    <select value={form.department_id} onChange={set("department_id")} required>
+                      <option value="">Select a department</option>
+                      {departments.map((department) => (
+                        <option key={department.id} value={department.id}>{department.name}</option>
+                      ))}
+                    </select>
+                  </FormField>
+                )}
 
                 {form.send_to_triage && (
                   <FormField label="Reason for visit" optional error={errors.complaint}>
@@ -379,7 +530,7 @@ export default function Patients({ onMessage }) {
                     </td>
 
                     <td>
-                      {p.gender === "female" ? "Female" : "Male"}
+                      {p.gender === "female" ? "Female" : p.gender === "male" ? "Male" : "Not recorded"}
                       {p.age !== null && ` · ${p.age} y`}
                     </td>
 
@@ -392,6 +543,13 @@ export default function Patients({ onMessage }) {
                       <div className="row-actions">
                         <button className="button button-small" onClick={() => openEdit(p)}>
                           <Pencil size={13} /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="button button-small button-danger"
+                          onClick={() => setDeletingPatient(p)}
+                        >
+                          <Trash2 size={13} /> Delete
                         </button>
 
                         {p.has_open_visit ? (
@@ -428,7 +586,33 @@ export default function Patients({ onMessage }) {
             Reason for visit
             <input value={complaint} onChange={(e) => setComplaint(e.target.value)} placeholder="eg. Fever for 3 days" autoFocus required />
           </label>
+          <label className="dialog-field">
+            Department
+            <select
+              value={arrivalDepartmentId}
+              onChange={(event) => setArrivalDepartmentId(event.target.value)}
+              required
+            >
+              <option value="">Select a department</option>
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>{department.name}</option>
+              ))}
+            </select>
+          </label>
         </FormDialog>
+      )}
+
+      {deletingPatient && (
+        <ConfirmDialog
+          title={`Delete ${deletingPatient.name}?`}
+          message="This permanently deletes the patient registration if no visits or clinical records are linked. Records with medical history are protected."
+          confirmLabel="Delete patient"
+          busyLabel="Deleting..."
+          busy={deleteBusy}
+          icon={Trash2}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeletingPatient(null)}
+        />
       )}
     </>
   );

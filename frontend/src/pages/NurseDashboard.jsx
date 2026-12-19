@@ -64,7 +64,7 @@ export default function NurseDashboard({ firstName, refreshKey, onNavigate, onSt
         <div>
           <span className="welcome-label">NURSING STATION</span>
           <h2>Good day, {firstName} 👋</h2>
-          <p>Triage every arriving patient and keep watch on everyone in the queue.</p>
+          <p>Triage unassigned arrivals and keep watch on everyone in the queue.</p>
         </div>
 
         <div className="welcome-icon">
