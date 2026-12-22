@@ -9,6 +9,7 @@ export default function ReceptionDashboard({ firstName, refreshKey, onNavigate, 
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const [arrivingId, setArrivingId] = useState(null);
 
   // Load the numbers (and again after an emergency, a new arrival, or every 30 seconds)
   useEffect(() => {
@@ -28,12 +29,15 @@ export default function ReceptionDashboard({ firstName, refreshKey, onNavigate, 
   }, []);
 
   async function markArrived(appointment) {
+    setArrivingId(appointment.id);
     try {
       const result = await receptionApi.markArrived(appointment.id);
       onMessage(result.message);
       setReload((k) => k + 1);
     } catch (e) {
       onMessage(e.message);
+    } finally {
+      setArrivingId(null);
     }
   }
 
@@ -131,7 +135,7 @@ export default function ReceptionDashboard({ firstName, refreshKey, onNavigate, 
           <div className="panel-heading">
             <div>
               <h2>Appointments today</h2>
-              <p>Mark them when they arrive.</p>
+              <p>Record arrivals and route assigned appointments to their doctor.</p>
             </div>
 
             <button className="text-button" onClick={() => onNavigate("Appointments")}>All →</button>
@@ -148,7 +152,19 @@ export default function ReceptionDashboard({ firstName, refreshKey, onNavigate, 
                     <small>{timeOf(a.scheduled_at)}{a.doctor ? ` · Dr. ${a.doctor.name}` : ""}</small>
                   </div>
 
-                  <button className="button button-small" onClick={() => markArrived(a)}>Arrived</button>
+                  {a.status === "scheduled" ? (
+                    <button
+                      className="button button-small"
+                      onClick={() => markArrived(a)}
+                      disabled={arrivingId === a.id}
+                    >
+                      {arrivingId === a.id ? "Marking..." : "Mark arrived"}
+                    </button>
+                  ) : (
+                    <span className="muted">
+                      {a.doctor ? `Sent to Dr. ${a.doctor.name}` : "Arrived · waiting for triage"}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

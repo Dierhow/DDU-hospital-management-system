@@ -45,11 +45,12 @@ class ConsultationController extends Controller
     }
 
     /**
-     * GET /api/doctor/consultations?status=in_progress|awaiting_results
+     * GET /api/doctor/consultations?status=in_progress|rx_rejected
      */
     public function index(Request $request)
     {
         $status = $request->input('status', 'in_progress');
+        abort_if($status === 'awaiting_results', 422, 'Awaiting laboratory requests are available in the Lab Results workspace.');
 
         $query = Consultation::with([self::PATIENT, 'visit:id,emergency_name,priority,complaint', 'department:id,name'])
             ->where('doctor_id', $request->user()->id);
@@ -70,6 +71,13 @@ class ConsultationController extends Controller
     public function show(Request $request, Consultation $consultation)
     {
         $this->mine($request, $consultation);
+        abort_unless(
+            $consultation->status === 'in_progress',
+            422,
+            $consultation->status === 'awaiting_results'
+                ? 'This visit is waiting for laboratory results. View its requests in the Lab Results workspace.'
+                : 'This consultation is no longer active.'
+        );
 
         $consultation->load([
             'patient',

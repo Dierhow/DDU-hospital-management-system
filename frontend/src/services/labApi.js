@@ -10,7 +10,7 @@ export const labApi = {
   requests:    (stage, search)     => request("GET", withQuery("/lab/requests", { stage, search })),
   critical:    ()                  => request("GET", "/lab/critical"),
 
-  collect:     (id, specimen)      => request("POST", `/lab/requests/${id}/collect`, { specimen }),
+  collect:     (id, specimens)     => request("POST", `/lab/requests/${id}/collect`, { specimens }),
   reject:      (id, reason)        => request("POST", `/lab/requests/${id}/reject`, { reason }),
   saveResult:  (id, form)          => request("POST", `/lab/requests/${id}/result`, form),
   verify:      (id)                => request("POST", `/lab/requests/${id}/verify`),

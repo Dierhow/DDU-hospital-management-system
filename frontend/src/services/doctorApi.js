@@ -1,5 +1,13 @@
 import { request, withQuery } from "./http";
 
+function appointmentId(id) {
+  const value = String(id ?? "");
+  if (!/^[1-9]\d*$/.test(value)) {
+    throw new Error("This appointment has no valid ID. Refresh the appointment list and try again.");
+  }
+  return value;
+}
+
 // Every call the doctor screens make to Laravel.
 export const doctorApi = {
   me:             ()          => request("GET", "/user"),
@@ -9,12 +17,12 @@ export const doctorApi = {
   queue:          ()          => request("GET", "/doctor/queue"),
   callPatient:    (visitId)   => request("POST", `/doctor/queue/${visitId}/call`),
   appointments:   ()          => request("GET", "/doctor/appointments"),
-  viewAppointment: (id)       => request("POST", `/doctor/appointments/${id}/view`),
+  viewAppointment: (id)       => request("POST", `/doctor/appointments/${appointmentId(id)}/view`),
 
   labTests:       ()          => request("GET", "/doctor/lab-tests"),
   departments:    ()          => request("GET", "/doctor/departments"),
 
-  // status = "in_progress" or "awaiting_results"
+  // Awaiting laboratory requests are shown in the Lab Results workspace.
   consultations:  (status)    => request("GET", withQuery("/doctor/consultations", { status })),
   consultation:   (id)        => request("GET", `/doctor/consultations/${id}`),
   saveConsultation: (id, body) => request("PUT", `/doctor/consultations/${id}`, body),

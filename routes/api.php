@@ -73,8 +73,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::get('/appointments', [AppointmentController::class, 'index']);
             Route::post('/appointments', [AppointmentController::class, 'store']);
-            Route::patch('/appointments/{appointment}/arrive', [AppointmentController::class, 'arrive']);
-            Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel']);
+            Route::put('/appointments/{appointment}', [AppointmentController::class, 'update'])->whereNumber('appointment');
+            Route::patch('/appointments/{appointment}/arrive', [AppointmentController::class, 'arrive'])->whereNumber('appointment');
+            Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->whereNumber('appointment');
         });
 
     // Nurse
@@ -94,7 +95,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::get('/summary', [DoctorQueueController::class, 'summary']);
             Route::get('/appointments', [DoctorQueueController::class, 'appointments']);
-            Route::post('/appointments/{appointment}/view', [DoctorQueueController::class, 'viewAppointment']);
+            Route::post('/appointments/{appointment}/view', [DoctorQueueController::class, 'viewAppointment'])->whereNumber('appointment');
             Route::get('/queue', [DoctorQueueController::class, 'queue']);
             Route::post('/queue/{visit}/call', [DoctorQueueController::class, 'call']);
             Route::get('/notifications', [DoctorQueueController::class, 'notifications']);

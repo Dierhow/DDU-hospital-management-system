@@ -230,8 +230,15 @@ class LabController extends Controller
     public function collect(Request $request, LabRequest $labRequest)
     {
         $data = $request->validate([
-            'specimen' => ['required', 'string', 'max:60'],
+            'specimens' => ['required_without:specimen', 'array', 'min:1', 'max:7'],
+            'specimens.*' => ['required', 'string', 'distinct', Rule::in([
+                'Blood', 'Serum', 'Urine', 'Stool', 'Sputum', 'Swab', 'Other',
+            ])],
+            'specimen' => ['required_without:specimens', 'string', Rule::in([
+                'Blood', 'Serum', 'Urine', 'Stool', 'Sputum', 'Swab', 'Other',
+            ])],
         ]);
+        $specimens = $data['specimens'] ?? [$data['specimen']];
 
         if (! in_array($labRequest->status, ['requested', 'rejected'], true)) {
             return response()->json(['message' => 'This test is not waiting for a specimen.'], 422);
@@ -246,7 +253,7 @@ class LabController extends Controller
 
         $labRequest->update([
             'status'           => 'collected',
-            'specimen'         => $data['specimen'],
+            'specimen'         => implode(', ', $specimens),
             'collected_at'     => now(),
             'collected_by'     => $request->user()->id,
             'rejection_reason' => null,

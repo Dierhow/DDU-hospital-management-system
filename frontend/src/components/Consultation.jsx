@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeft, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FlaskConical, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
 
 import "../styles/doctor-workspace.css";
 import { doctorApi } from "../services/doctorApi";
@@ -12,7 +12,7 @@ function patientName(consultation) {
     ?? "Unknown patient";
 }
 
-export default function Consultation({ consultationId, onOpen, onBack, onDone, onMessage }) {
+export default function Consultation({ consultationId, onOpen, onBack, onDone, onLabResults, onMessage }) {
   const [consultation, setConsultation] = useState(null);
   const [activeConsultations, setActiveConsultations] = useState([]);
   const [consultationSearch, setConsultationSearch] = useState("");
@@ -156,7 +156,9 @@ export default function Consultation({ consultationId, onOpen, onBack, onDone, o
         department_id: action === "complete" ? form.department_id || null : null,
         referral_reason: action === "complete" ? form.referral_reason.trim() || null : null,
       });
-      if (result.sent_to?.length) {
+      if (action === "send_to_lab") {
+        onLabResults(result.message);
+      } else if (result.sent_to?.length) {
         setSubmittedMessage(result.message);
       } else {
         onMessage(result.message);
@@ -245,7 +247,7 @@ export default function Consultation({ consultationId, onOpen, onBack, onDone, o
                       <small className="muted">{item.patient?.card_number ?? "Emergency patient"}</small>
                     </td>
                     <td>{item.visit?.complaint ?? "No complaint recorded"}</td>
-                    <td>{item.status === "in_progress" ? "In consultation" : "Waiting for lab results"}</td>
+                    <td>In consultation</td>
                     <td><button className="button button-small" onClick={() => openActiveConsultation(item.id)}>Open</button></td>
                   </tr>
                 ))}
@@ -270,8 +272,22 @@ export default function Consultation({ consultationId, onOpen, onBack, onDone, o
     );
   }
 
+  if (consultation.status !== "in_progress") {
+    return (
+      <section className="panel">
+        <div className="notice" role="status">
+          {consultation.status === "awaiting_results"
+            ? "This consultation is waiting for laboratory results. View its requests in Lab Results."
+            : "This consultation is no longer active."}
+          <button type="button" className="button button-light" onClick={onLabResults}>
+            <FlaskConical size={16} /> Open Lab Results
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   const triage = consultation.visit?.latest_triage;
-  const editable = consultation.status === "in_progress";
 
   return (
     <section className="panel consultation-panel">
@@ -284,9 +300,7 @@ export default function Consultation({ consultationId, onOpen, onBack, onDone, o
             {consultation.visit?.priority ? ` · ${consultation.visit.priority}` : ""}
           </p>
         </div>
-        <span className={`status ${editable ? "status-in-consultation" : "status-waiting"}`}>
-          {editable ? "In consultation" : "Waiting for lab results"}
-        </span>
+        <span className="status status-in-consultation">In consultation</span>
       </div>
 
       <div className="clinical-summary">
@@ -297,26 +311,6 @@ export default function Consultation({ consultationId, onOpen, onBack, onDone, o
 
       {error && <div className="notice" role="alert"><AlertTriangle size={17} /> {error}</div>}
 
-      {!editable ? (
-        <div className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Awaiting laboratory results</h2>
-              <p>This consultation is read-only while results are being processed.</p>
-            </div>
-          </div>
-          <p><strong>Diagnosis:</strong> {consultation.diagnosis || "Not recorded"}</p>
-          <p><strong>Treatment:</strong> {consultation.treatment || "Not recorded"}</p>
-          <div className="doc-lab-list">
-            {consultation.lab_requests?.map((request) => (
-              <p key={request.id}>{request.lab_test?.name ?? "Laboratory test"} · {request.status}</p>
-            ))}
-          </div>
-          <button type="button" className="button button-light" onClick={onBack}>
-            <ArrowLeft size={16} /> Patient queue
-          </button>
-        </div>
-      ) : (
         <form className="consultation-form" onSubmit={(event) => event.preventDefault()}>
           <div className="form-heading">
             <Stethoscope size={19} />
@@ -500,8 +494,7 @@ export default function Consultation({ consultationId, onOpen, onBack, onDone, o
               {saving ? "Saving..." : "Complete consultation"}
             </button>
           </div>
-        </form>
-      )}
+      </form>
     </section>
   );
 }

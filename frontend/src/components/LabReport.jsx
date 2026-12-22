@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Check, Plus, Stethoscope, Trash2, X } from "lucide-react";
+import { Check, Plus, Trash2, X } from "lucide-react";
 
 import { doctorApi } from "../services/doctorApi";
 import { labPatientName, labStatus } from "../data/labStatus";
 
 // One laboratory report. The patient's name is always at the top.
-export default function LabReport({ result, onClose, onChanged, onContinue, onMessage }) {
+export default function LabReport({ result, onClose, onChanged, onMessage }) {
   const [busy, setBusy] = useState(false);
   const [savingPrescription, setSavingPrescription] = useState(false);
   const [prescriptionLines, setPrescriptionLines] = useState([{ drug: "", instructions: "", quantity: "" }]);
@@ -14,8 +14,6 @@ export default function LabReport({ result, onClose, onChanged, onContinue, onMe
 
   const status = labStatus(result);
   const done = result.status === "completed";
-  const awaiting = result.consultation?.status === "awaiting_results";
-
   const when = (value) => (value ? new Date(value).toLocaleString() : "-");
 
   async function markReviewed() {
@@ -25,20 +23,6 @@ export default function LabReport({ result, onClose, onChanged, onContinue, onMe
       const response = await doctorApi.reviewLab(result.id);
       onMessage(response.message);
       onChanged();
-    } catch (e) {
-      onMessage(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function continueConsultation() {
-    setBusy(true);
-
-    try {
-      const response = await doctorApi.resume(result.consultation.id);
-      onMessage(response.message);
-      onContinue(result.consultation.id);
     } catch (e) {
       onMessage(e.message);
     } finally {
@@ -199,11 +183,6 @@ export default function LabReport({ result, onClose, onChanged, onContinue, onMe
 
         {done && result.reviewed_at && <span className="muted">Reviewed {when(result.reviewed_at)}</span>}
 
-        {awaiting && (
-          <button className="button button-light" onClick={continueConsultation} disabled={busy}>
-            <Stethoscope size={16} /> Continue the consultation
-          </button>
-        )}
       </div>
 
       <div className="report-disclaimer">

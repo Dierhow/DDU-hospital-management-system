@@ -15,9 +15,11 @@ class DoctorPrescriptionController extends Controller
             Prescription::with([
                 'patient:id,card_number,first_name,middle_name,last_name',
                 'visit:id,emergency_name',
+                'consultation:id,diagnosis,status,started_at',
             ])
                 ->whereHas('consultation', fn ($query) => $query->where('doctor_id', $request->user()->id))
-                ->latest()
+                ->orderByRaw("case when status = 'rejected' then 0 else 1 end")
+                ->latest('updated_at')
                 ->limit(200)
                 ->get()
         );

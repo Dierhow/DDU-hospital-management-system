@@ -113,8 +113,8 @@ export default function ReceptionApp({ user, onSignOut }) {
         <WorkspaceHeader
           crumbRoot="Front desk"
           section={page}
-          username={profile.username || fullName}
-          roleLabel="Receptionist"
+          username={profile.username}
+          profileAtEnd
           onMenuClick={() => setMobileOpen((open) => !open)}
           onSettings={() => navigate("Settings")}
           onSignOut={onSignOut}

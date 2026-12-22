@@ -38,6 +38,8 @@ class DoctorQueueController extends Controller
                 if ($doctor->department_id) {
                     $q->orWhere('department_id', $doctor->department_id);
                 }
+
+                $q->orWhere('doctor_id', $doctor->id);
             });
     }
 
@@ -130,6 +132,8 @@ class DoctorQueueController extends Controller
                             ->where('department_id', $doctor->department_id);
                     });
                 }
+
+                $query->orWhereHas('visit', fn ($visit) => $visit->where('doctor_id', $doctor->id));
             })
             ->orderBy('scheduled_at')
             ->limit(200)
@@ -145,6 +149,7 @@ class DoctorQueueController extends Controller
     {
         $doctor = $request->user();
         $canView = (int) $appointment->doctor_id === (int) $doctor->id
+            || (int) $appointment->visit?->doctor_id === (int) $doctor->id
             || ($appointment->doctor_id === null
                 && $doctor->department_id !== null
                 && (int) $appointment->department_id === (int) $doctor->department_id);
@@ -158,15 +163,12 @@ class DoctorQueueController extends Controller
             return $this->call($request, $visit);
         }
 
-        abort_unless(
-            in_array($visit->status, ['in_consultation', 'awaiting_results'], true),
-            422,
-            'This appointment does not have an active consultation.'
-        );
+        abort_if($visit->status === 'awaiting_results', 422, 'This visit is waiting for laboratory results. View its requests in the Lab Results workspace.');
+        abort_unless($visit->status === 'in_consultation', 422, 'This appointment does not have an active consultation.');
 
         $consultation = Consultation::where('visit_id', $visit->id)
             ->where('doctor_id', $doctor->id)
-            ->whereIn('status', ['in_progress', 'awaiting_results'])
+            ->where('status', 'in_progress')
             ->first();
 
         abort_unless($consultation !== null, 403, 'This patient is being seen by another doctor.');
@@ -192,7 +194,11 @@ class DoctorQueueController extends Controller
             }
 
             // Only emergencies cross department lines
-            if ($fresh->priority !== 'emergency' && $fresh->department_id !== $doctor->department_id) {
+            if (
+                $fresh->priority !== 'emergency'
+                && $fresh->department_id !== $doctor->department_id
+                && (int) $fresh->doctor_id !== (int) $doctor->id
+            ) {
                 abort(403, 'This patient belongs to another department.');
             }
 
@@ -219,33 +225,71 @@ class DoctorQueueController extends Controller
 
     /**
      * GET /api/doctor/notifications
-     * Emergency patients, critical lab results and results ready to read.
+     * Department queue, appointments, lab results and rejected prescriptions.
      */
     public function notifications(Request $request)
     {
         $doctor = $request->user();
         $items = collect();
 
-        // 1) Emergencies in the queue: every doctor is told
-        Visit::with(self::PATIENT)
-            ->where('status', 'in_queue')
-            ->where('priority', 'emergency')
-            ->orderBy('arrived_at')
-            ->limit(20)
-            ->get()
-            ->each(function ($visit) use ($items) {
-                $items->push([
-                    'type'  => 'emergency',
-                    'id'    => 'visit-' . $visit->id,
-                    'title' => 'Emergency: ' . $this->patientName($visit),
-                    'text'  => $visit->complaint ?: 'Needs a doctor now',
-                    'time'  => $visit->arrived_at,
-                ]);
-            });
+        if ($doctor->department_id !== null) {
+            // Only include patients routed to this doctor's department.
+            Visit::with(self::PATIENT)
+                ->where('status', 'in_queue')
+                ->where('department_id', $doctor->department_id)
+                ->orderByRaw(self::PRIORITY_ORDER)
+                ->orderBy('arrived_at')
+                ->limit(30)
+                ->get()
+                ->each(function ($visit) use ($items) {
+                    $isEmergency = $visit->priority === 'emergency';
+                    $items->push([
+                        'type'  => $isEmergency ? 'emergency' : 'queue_patient',
+                        'id'    => 'visit-' . $visit->id,
+                        'title' => ($isEmergency ? 'Emergency: ' : 'Patient waiting: ') . $this->patientName($visit),
+                        'text'  => $visit->complaint ?: 'Waiting in the patient queue.',
+                        'time'  => $visit->arrived_at,
+                    ]);
+                });
 
-        // 2) and 3) Results of this doctor's lab requests that were not read yet
+            Appointment::with(self::PATIENT)
+                ->whereIn('status', ['scheduled', 'arrived'])
+                ->where(function ($query) use ($doctor) {
+                    $query->where('department_id', $doctor->department_id)
+                        ->orWhereNull('department_id');
+                })
+                ->where(function ($query) use ($doctor) {
+                    $query->where('doctor_id', $doctor->id)
+                        ->orWhere(function ($departmentAppointments) use ($doctor) {
+                            $departmentAppointments
+                                ->whereNull('doctor_id')
+                                ->where('department_id', $doctor->department_id);
+                        });
+                })
+                ->orderByRaw("case status when 'arrived' then 0 else 1 end")
+                ->orderBy('scheduled_at')
+                ->limit(30)
+                ->get()
+                ->each(function ($appointment) use ($items) {
+                    $arrived = $appointment->status === 'arrived';
+                    $items->push([
+                        'type'           => $arrived ? 'appointment_arrived' : 'appointment_scheduled',
+                        'id'             => 'appointment-' . $appointment->id . '-' . $appointment->status,
+                        'appointment_id' => $appointment->id,
+                        'title'          => ($arrived ? 'Appointment arrived: ' : 'Upcoming appointment: ')
+                            . ($appointment->patient?->name ?? 'Unknown patient'),
+                        'text'           => $appointment->reason ?: ($arrived
+                            ? 'The patient has arrived.'
+                            : 'An appointment is scheduled.'),
+                        'time'           => $appointment->scheduled_at,
+                    ]);
+                });
+        }
+
+        // Results of this doctor's own department lab requests that were not read yet.
         LabRequest::with(['labTest:id,name', self::PATIENT, 'visit:id,emergency_name'])
             ->where('requested_by', $doctor->id)
+            ->whereHas('consultation', fn ($query) => $query->where('department_id', $doctor->department_id))
             ->where('status', 'completed')
             ->whereNull('reviewed_at')
             ->latest('completed_at')
@@ -267,6 +311,7 @@ class DoctorQueueController extends Controller
         // 4) Prescriptions the pharmacy sent back, with the reason
         Consultation::with(self::PATIENT)
             ->where('doctor_id', $doctor->id)
+            ->where('department_id', $doctor->department_id)
             ->whereHas('prescriptions', fn ($q) => $q->where('status', 'rejected'))
             ->latest('updated_at')
             ->limit(20)

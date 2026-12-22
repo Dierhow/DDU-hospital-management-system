@@ -15,6 +15,7 @@ import PharmacyDashboard from "./PharmacyDashboard";
 
 import { pharmacyNavigation } from "../data/pharmacyNavigation";
 import { pharmacyApi } from "../services/pharmacyApi";
+import { useViewedNotifications } from "../hooks/useViewedNotifications";
 
 const PAGE_INFO = {
   Dashboard: "Your prescriptions, medicine stock and urgent alerts.",
@@ -32,6 +33,9 @@ export default function PharmacyApp({ user, onSignOut }) {
   const [notice, setNotice] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [prescriptionTarget, setPrescriptionTarget] = useState(null);
+  const { viewedIds, markViewed: markNotificationViewed } = useViewedNotifications(
+    `pharmacy:${user?.id ?? user?.username ?? "current-user"}`,
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -84,7 +88,13 @@ export default function PharmacyApp({ user, onSignOut }) {
     }
 
     if (page === "Notifications") {
-      return <PharmacyNotifications onNavigate={navigate} />;
+      return (
+        <PharmacyNotifications
+          onNavigate={navigate}
+          viewedIds={viewedIds}
+          onViewNotification={markNotificationViewed}
+        />
+      );
     }
 
     if (page === "Settings") {
@@ -129,12 +139,18 @@ export default function PharmacyApp({ user, onSignOut }) {
         <WorkspaceHeader
           crumbRoot="Pharmacy"
           section={page}
-          username={profile.username || fullName}
-          roleLabel="Pharmacist"
+          username={profile.username}
+          profileAtEnd
           onMenuClick={() => setMobileOpen((open) => !open)}
           onSettings={() => navigate("Settings")}
           onSignOut={onSignOut}
-          actions={<PharmacyBell onNavigate={navigate} />}
+          actions={
+            <PharmacyBell
+              onNavigate={navigate}
+              viewedIds={viewedIds}
+              onViewNotification={markNotificationViewed}
+            />
+          }
         />
 
         <section className="page-content">

@@ -90,6 +90,12 @@ export default function DoctorAppointments({ refreshKey, onVisit }) {
             <tbody>
               {appointments.map((appointment) => {
                 const visitRecord = appointment.visit;
+                const actionLabel = visitingId === appointment.id
+                  ? "Opening..."
+                  : ({
+                    in_queue: "Approve & start consultation",
+                    awaiting_results: "View lab results",
+                  }[visitRecord?.status] ?? "Open consultation");
 
                 return (
                   <tr key={appointment.id}>
@@ -143,13 +149,12 @@ export default function DoctorAppointments({ refreshKey, onVisit }) {
                           className="button button-small"
                           onClick={() => startVisit(appointment)}
                           disabled={visitingId === appointment.id}
+                          title={visitRecord.status === "in_queue"
+                            ? "Start a consultation for this arrived patient"
+                            : "Open this patient's consultation"}
                         >
                           <Stethoscope size={13} />
-                          {visitingId === appointment.id
-                            ? "Opening..."
-                            : visitRecord.status === "in_queue"
-                              ? "Confirm arrival & start consultation"
-                              : "Open consultation"}
+                          {actionLabel}
                         </button>
                       ) : appointment.status === "scheduled" ? (
                         <span className="muted"><Clock3 size={13} /> Pending arrival</span>

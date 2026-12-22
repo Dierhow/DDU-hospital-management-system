@@ -120,9 +120,7 @@ export default function Dashboard({
                     </td>
 
                     <td>
-                      <span className={`status ${c.status === "in_progress" ? "status-in-consultation" : "status-waiting"}`}>
-                        {c.status === "in_progress" ? "In consultation" : "Waiting for lab results"}
-                      </span>
+                      <span className="status status-in-consultation">In consultation</span>
                     </td>
 
                     <td>

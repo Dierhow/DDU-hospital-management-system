@@ -20,6 +20,7 @@ import LabReport from "../components/LabReport";
 
 import { doctorNavigation } from "../data/doctorNavigation";
 import { doctorApi } from "../services/doctorApi";
+import { useViewedNotifications } from "../hooks/useViewedNotifications";
 
 const PAGE_INFO = {
   "Dashboard":     "Your patients, lab results and emergencies.",
@@ -43,6 +44,9 @@ export default function DoctorApp({ user, onSignOut }) {
   const [refreshKey, setRefreshKey] = useState(0);            // bumped to reload the live lists
   const [consultationId, setConsultationId] = useState(null); // consultation being edited
   const [selectedLab, setSelectedLab] = useState(null);       // lab report being read
+  const { viewedIds, markViewed: markNotificationViewed } = useViewedNotifications(
+    `doctor:${user?.id ?? user?.username ?? "current-user"}`,
+  );
 
   // Read the real details from the users table.
   useEffect(() => {
@@ -72,6 +76,12 @@ export default function DoctorApp({ user, onSignOut }) {
   }
 
   async function openAppointment(appointment) {
+    if (appointment.visit?.status === "awaiting_results") {
+      navigate("Lab Results");
+      setNotice("This visit is waiting for laboratory results. View its requests in the Lab Results workspace.");
+      return;
+    }
+
     try {
       const result = await doctorApi.viewAppointment(appointment.id);
       if (result.message) showNotice(result.message);
@@ -126,6 +136,10 @@ export default function DoctorApp({ user, onSignOut }) {
           consultationId={consultationId}
           onOpen={openConsultation}
           onBack={() => navigate("Patient Queue")}
+          onLabResults={(message) => {
+            navigate("Lab Results");
+            showNotice(message);
+          }}
           onDone={() => {
             setRefreshKey((key) => key + 1);
             navigate("Dashboard");
@@ -146,7 +160,6 @@ export default function DoctorApp({ user, onSignOut }) {
             result={selectedLab}
             onClose={() => setSelectedLab(null)}
             onChanged={() => { setSelectedLab(null); setRefreshKey((k) => k + 1); }}
-            onContinue={openConsultation}
             onMessage={showNotice}
           />
         );
@@ -160,7 +173,7 @@ export default function DoctorApp({ user, onSignOut }) {
     }
 
     if (page === "Prescriptions") {
-      return <Prescriptions refreshKey={refreshKey} />;
+      return <Prescriptions refreshKey={refreshKey} onMessage={showNotice} />;
     }
 
     if (page === "Medical Records") {
@@ -219,14 +232,22 @@ export default function DoctorApp({ user, onSignOut }) {
           section={title}
           date={date}
           username={profile.username}
-          roleLabel="Doctor"
+          profileAtEnd
           initials={initials}
           onSettings={() => navigate("Settings")}
           onSignOut={onSignOut}
           onMenuClick={() => setMobileOpen((open) => !open)}
           actions={
             <NotificationBell
-              onNavigate={(name, item) => (item?.consultation_id ? openConsultation(item.consultation_id) : navigate(name))}
+              viewedIds={viewedIds}
+              onViewNotification={markNotificationViewed}
+              onNavigate={(name, item) => (
+                item?.type === "rx_rejected"
+                  ? navigate("Prescriptions")
+                  : item?.consultation_id
+                    ? openConsultation(item.consultation_id)
+                    : navigate(name)
+              )}
             />
           }
         />

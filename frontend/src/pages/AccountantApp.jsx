@@ -150,10 +150,12 @@ export default function AccountantApp({ user, onSignOut }) {
           crumbRoot="Finance"
           section={page}
           date={date}
-          userName={fullName}
-          roleLabel="Accountant"
+          username={profile.username}
+          profileAtEnd
           initials={initials}
           onMenuClick={() => setMobileOpen((open) => !open)}
+          onSettings={() => navigate("Settings")}
+          onSignOut={onSignOut}
           actions={
             <button className={`ac-pill ${waiting > 0 ? "has-bills" : ""}`} onClick={() => navigate("Bills")}>
               <Receipt size={14} /> {waiting} to verify

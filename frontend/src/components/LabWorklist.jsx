@@ -64,6 +64,7 @@ export default function LabWorklist({ refreshKey, onMessage }) {
   // Pop-ups: { type: "collect" | "reject" | "verify", item }
   const [dialog, setDialog] = useState(null);
   const [dialogText, setDialogText] = useState("");
+  const [selectedSpecimens, setSelectedSpecimens] = useState([]);
   const [dialogBusy, setDialogBusy] = useState(false);
   const [dialogError, setDialogError] = useState("");
 
@@ -155,11 +156,20 @@ export default function LabWorklist({ refreshKey, onMessage }) {
   function openDialog(type, item) {
     setDialog({ type, item });
     setDialogError("");
-    setDialogText(type === "collect" ? (DEFAULT_SPECIMEN[item.lab_test?.category] ?? "Blood") : "");
+    setDialogText("");
+    setSelectedSpecimens(
+      type === "collect" ? [DEFAULT_SPECIMEN[item.lab_test?.category] ?? "Blood"] : []
+    );
   }
 
   async function submitDialog(event) {
     event.preventDefault();
+
+    if (dialog.type === "collect" && selectedSpecimens.length === 0) {
+      setDialogError("Select at least one specimen type.");
+      return;
+    }
+
     setDialogBusy(true);
     setDialogError("");
 
@@ -167,7 +177,7 @@ export default function LabWorklist({ refreshKey, onMessage }) {
       const { type, item } = dialog;
       let response;
 
-      if (type === "collect") response = await labApi.collect(item.id, dialogText);
+      if (type === "collect") response = await labApi.collect(item.id, selectedSpecimens);
       if (type === "reject") response = await labApi.reject(item.id, dialogText.trim());
       if (type === "verify") response = await labApi.verify(item.id);
 
@@ -175,7 +185,9 @@ export default function LabWorklist({ refreshKey, onMessage }) {
       setDialog(null);
       setReload((k) => k + 1);
     } catch (e) {
-      setDialogError(e.fields?.reason || e.fields?.specimen || e.message);
+      const specimenError = Object.entries(e.fields ?? {})
+        .find(([field]) => field === "specimens" || field.startsWith("specimens."))?.[1];
+      setDialogError(e.fields?.reason || e.fields?.specimen || specimenError || e.message);
     } finally {
       setDialogBusy(false);
     }
@@ -399,7 +411,7 @@ export default function LabWorklist({ refreshKey, onMessage }) {
 
                         {stage === "collect" && (
                           <button className="button button-small" onClick={() => openDialog("collect", r)}>
-                            <Droplet size={13} /> Collect specimen
+                            <Droplet size={13} /> Collect specimen(s)
                           </button>
                         )}
 
@@ -450,15 +462,15 @@ export default function LabWorklist({ refreshKey, onMessage }) {
         <FormDialog
           icon={type === "reject" ? FlaskConical : type === "verify" ? ShieldCheck : Droplet}
           tone={type === "reject" ? "danger" : "primary"}
-          title={type === "collect" ? "Collect specimen" : type === "reject" ? "Reject this specimen?" : "Verify and release?"}
+          title={type === "collect" ? "Collect specimen(s)" : type === "reject" ? "Reject this specimen?" : "Verify and release?"}
           message={
             type === "collect"
-              ? `Specimen for ${dialogName}: ${dialog.item.lab_test?.name}.`
+              ? `Select one or more specimen types for ${dialogName}'s ${dialog.item.lab_test?.name} test.`
               : type === "reject"
                 ? `${dialogName}'s sample for ${dialog.item.lab_test?.name} goes back to be collected again.`
                 : `${dialogName}: ${dialog.item.lab_test?.name} = ${dialog.item.result} ${dialog.item.unit ?? ""}. The doctor will see it.`
           }
-          submitLabel={type === "collect" ? "Specimen collected" : type === "reject" ? "Reject specimen" : "Verify and release"}
+          submitLabel={type === "collect" ? "Collect selected specimens" : type === "reject" ? "Reject specimen" : "Verify and release"}
           busyLabel="Saving..."
           busy={dialogBusy}
           error={dialogError}
@@ -466,12 +478,25 @@ export default function LabWorklist({ refreshKey, onMessage }) {
           onCancel={() => setDialog(null)}
         >
           {type === "collect" && (
-            <label className="dialog-field">
-              Specimen type
-              <select value={dialogText} onChange={(e) => setDialogText(e.target.value)} autoFocus>
-                {SPECIMENS.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
+            <fieldset className="lw-specimen-field">
+              <legend>Specimen types (select one or more)</legend>
+              <div className="lw-specimen-options">
+                {SPECIMENS.map((specimen) => (
+                  <label className="lw-specimen-option" key={specimen}>
+                    <input
+                      type="checkbox"
+                      checked={selectedSpecimens.includes(specimen)}
+                      onChange={() => setSelectedSpecimens((current) => (
+                        current.includes(specimen)
+                          ? current.filter((value) => value !== specimen)
+                          : [...current, specimen]
+                      ))}
+                    />
+                    <span>{specimen}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           )}
 
           {type === "reject" && (

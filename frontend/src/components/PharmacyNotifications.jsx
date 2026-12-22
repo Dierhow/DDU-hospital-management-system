@@ -14,7 +14,7 @@ function when(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
 
-export default function PharmacyNotifications({ onNavigate }) {
+export default function PharmacyNotifications({ onNavigate, viewedIds, onViewNotification }) {
   const [data, setData] = useState({ count: 0, items: [] });
   const [group, setGroup] = useState("All");
   const [error, setError] = useState("");
@@ -36,15 +36,18 @@ export default function PharmacyNotifications({ onNavigate }) {
   }, [reload]);
 
   const items = data.items.filter((item) => (
-    group === "All" || PHARMACY_KINDS[item.type]?.group === group
+    !viewedIds.has(item.id) &&
+    (group === "All" || PHARMACY_KINDS[item.type]?.group === group)
   ));
+  const viewedActionCount = data.items.filter((item) => viewedIds.has(item.id) && !item.info).length;
+  const count = Math.max(0, data.count - viewedActionCount);
 
   return (
     <section className="panel">
       <div className="panel-heading">
         <div>
           <h2>Notifications</h2>
-          <p>{data.count} item{data.count === 1 ? "" : "s"} need attention.</p>
+          <p>{count} item{count === 1 ? "" : "s"} need attention.</p>
         </div>
         <button className="text-button" onClick={() => setReload((key) => key + 1)}>Refresh</button>
       </div>
@@ -77,7 +80,10 @@ export default function PharmacyNotifications({ onNavigate }) {
             type="button"
             className={`ph-note ${item.type}`}
             key={item.id}
-            onClick={() => onNavigate(target, item)}
+            onClick={() => {
+              onViewNotification(item);
+              onNavigate(target, item);
+            }}
           >
             <span className="ph-note-icon"><Icon size={17} /></span>
             <span className="ph-note-body">

@@ -9,6 +9,7 @@ export default function WorkspaceHeader({
   username,
   roleLabel,
   actions = null,
+  profileAtEnd = false,
   onMenuClick,
   onSettings,
   onSignOut,
@@ -29,15 +30,29 @@ export default function WorkspaceHeader({
         <h1 className="hospital-title">DIRE DAWA UNIVERSITY GENERAL HOSPITAL</h1>
         <img className="topbar-logo" src="/ddu-logo.png" alt="Dire Dawa University" />
         <ThemeToggle />
-        <HeaderUserMenu
-          username={username}
-          roleLabel={roleLabel}
-          onSettings={onSettings}
-          onSignOut={onSignOut}
-        />
+        {!profileAtEnd && (
+          <HeaderUserMenu
+            username={username}
+            roleLabel={roleLabel}
+            onSettings={onSettings}
+            onSignOut={onSignOut}
+          />
+        )}
       </div>
 
-      {actions && <div className="topbar-right">{actions}</div>}
+      {(actions || profileAtEnd) && (
+        <div className="topbar-right">
+          {actions}
+          {profileAtEnd && (
+            <HeaderUserMenu
+              username={username}
+              roleLabel={roleLabel}
+              onSettings={onSettings}
+              onSignOut={onSignOut}
+            />
+          )}
+        </div>
+      )}
     </header>
   );
 }

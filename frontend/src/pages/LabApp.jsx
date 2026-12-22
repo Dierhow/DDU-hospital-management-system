@@ -16,6 +16,7 @@ import LabPrices from "./LabPrices";
 
 import { labNavigation } from "../data/labNavigation";
 import { labApi } from "../services/labApi";
+import { useViewedNotifications } from "../hooks/useViewedNotifications";
 
 const PAGE_INFO = {
   "Dashboard":        "Today in the laboratory.",
@@ -35,6 +36,9 @@ export default function LabApp({ user, onSignOut }) {
   const [notice, setNotice] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);       // bumped to reload the live lists
   const [billingTarget, setBillingTarget] = useState(null);
+  const { viewedIds, markViewed: markNotificationViewed } = useViewedNotifications(
+    `laboratory:${user?.id ?? user?.username ?? "current-user"}`,
+  );
 
   // Read the real details from the users table.
   useEffect(() => {
@@ -133,11 +137,19 @@ export default function LabApp({ user, onSignOut }) {
           crumbRoot="Laboratory"
           section={page}
           date={date}
-          userName={fullName}
-          roleLabel="Laboratory staff"
+          username={profile.username}
+          profileAtEnd
           initials={initials}
           onMenuClick={() => setMobileOpen((open) => !open)}
-          actions={<LabNotificationBell onNavigate={navigate} />}
+          onSettings={() => navigate("Settings")}
+          onSignOut={onSignOut}
+          actions={
+            <LabNotificationBell
+              onNavigate={navigate}
+              viewedIds={viewedIds}
+              onViewNotification={markNotificationViewed}
+            />
+          }
         />
 
         <section className="page-content">

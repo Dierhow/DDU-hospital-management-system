@@ -135,6 +135,11 @@
   box-shadow: 0 10px 24px #10273826;
 }
 
+.topbar-right .header-account-menu {
+  right: 0;
+  left: auto;
+}
+
 .header-account-menu button {
   display: flex;
   align-items: center;

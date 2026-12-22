@@ -17,11 +17,13 @@ function when(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], { dateStyle: "short", timeStyle: "short" });
 }
 
-export default function LabNotificationBell({ onNavigate }) {
+export default function LabNotificationBell({ onNavigate, viewedIds, onViewNotification }) {
   const [data, setData] = useState({ count: 0, items: [] });
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const box = useRef(null);
+  const items = data.items.filter((item) => !viewedIds.has(item.id));
+  const count = Math.max(0, data.count - data.items.filter((item) => viewedIds.has(item.id)).length);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,19 +63,19 @@ export default function LabNotificationBell({ onNavigate }) {
         type="button"
         className="bell-button"
         onClick={() => setOpen((value) => !value)}
-        aria-label={`Laboratory notifications, ${data.count} need attention`}
+        aria-label={`Laboratory notifications, ${count} need attention`}
         aria-expanded={open}
       >
         <Bell size={18} />
-        {data.count > 0 && <span className="bell-count">{data.count > 99 ? "99+" : data.count}</span>}
+        {count > 0 && <span className="bell-count">{count > 99 ? "99+" : count}</span>}
       </button>
 
       {open && (
         <div className="bell-panel" role="dialog" aria-label="Laboratory notifications">
           <h3>Laboratory notifications</h3>
           {error && <div className="bell-empty" role="alert">{error}</div>}
-          {!error && data.items.length === 0 && <div className="bell-empty">No new laboratory alerts.</div>}
-          {!error && data.items.map((item) => {
+          {!error && items.length === 0 && <div className="bell-empty">No new laboratory alerts.</div>}
+          {!error && items.map((item) => {
             const kind = KINDS[item.type];
             const Icon = kind?.icon ?? Bell;
 
@@ -83,6 +85,7 @@ export default function LabNotificationBell({ onNavigate }) {
                 key={item.id}
                 className={`bell-item ${item.type}`}
                 onClick={() => {
+                  onViewNotification(item);
                   setOpen(false);
                   onNavigate(kind?.page ?? "Dashboard", item);
                 }}
